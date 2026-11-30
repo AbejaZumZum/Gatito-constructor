@@ -191,180 +191,338 @@
       box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
     }
 
+    .btn.play-active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.38);
+    }
+
+    /* Modo Jugar: oculta herramientas de construcción y muestra controles de juego */
+    body.play-mode .build-only,
+    body.play-mode .bottom-dock,
+    body.play-mode .hint-pill {
+      display: none !important;
+    }
+
+    .play-dock {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: var(--radius-lg);
+      z-index: 22;
+      max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+      overflow-x: auto;
+      scrollbar-width: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .play-dock::-webkit-scrollbar { display: none; }
+    body.play-mode .play-dock { display: flex; }
+    body.zen-mode .play-dock,
+    body.zen-mode .play-dpad {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+    body.zen-mode .play-dock { transform: translate(-50%, 14px); }
+
+    .treat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #b45309;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    body.night-mode .treat-badge {
+      color: #fde047;
+      background: rgba(245, 158, 11, 0.24);
+    }
+
+    /* Cruceta táctil para mover al gatito en Modo Jugar */
+    .play-dpad {
+      position: fixed;
+      left: calc(14px + env(safe-area-inset-left));
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      display: none;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(3, 38px);
+      gap: 4px;
+      padding: 6px;
+      border-radius: 18px;
+      z-index: 21;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    body.play-mode .play-dpad { display: grid; }
+
+    .dpad-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      transition: background 0.1s ease, transform 0.08s ease;
+    }
+    .dpad-btn:active,
+    .dpad-btn.pressed {
+      background: var(--accent);
+      color: #ffffff;
+      transform: scale(0.94);
+    }
+    .dpad-center {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.38);
+      font-size: 16px;
+    }
+
+    /* Panel Tamagotchi de cuidados en Modo Jugar */
+    .tamagotchi-hud {
+      position: fixed;
+      top: calc(56px + env(safe-area-inset-top));
+      left: calc(14px + env(safe-area-inset-left));
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 11px;
+      border-radius: var(--radius-lg);
+      width: 224px;
+      z-index: 21;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    body.play-mode .tamagotchi-hud { display: flex; }
+    body.zen-mode .tamagotchi-hud {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+
+    .tama-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .tama-mood {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tama-lvl {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #059669;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    body.night-mode .tama-lvl {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .tama-bars {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .tama-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .tama-stat-label {
+      width: 66px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tama-bar-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.26);
+      overflow: hidden;
+    }
+
+    .tama-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .tama-bar-fill.low {
+      animation: tamaPulse 1s infinite alternate;
+    }
+
+    @keyframes tamaPulse {
+      from { opacity: 0.65; }
+      to { opacity: 1; }
+    }
+
     .menu-wrap {
       position: relative;
       display: inline-flex;
-      align-items: center;
-      flex-shrink: 0;
     }
 
     .popover-menu {
       position: absolute;
-      top: calc(100% + 10px);
+      top: calc(100% + 8px);
       left: 50%;
       transform: translateX(-50%) translateY(-4px);
-      min-width: 185px;
-      padding: 8px;
+      min-width: 196px;
+      padding: 6px;
       border-radius: var(--radius-md);
       background: var(--glass-bg-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+      box-shadow: var(--glass-shadow);
       display: none;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       z-index: 40;
     }
 
     .popover-menu.open {
       display: flex;
-      animation: popIn 0.14s ease forwards;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(0.97); }
-      to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+      transform: translateX(-50%) translateY(0);
     }
 
     .popover-menu .btn {
       width: 100%;
       justify-content: flex-start;
+      height: 34px;
       padding: 0 10px;
-      height: 32px;
-      font-size: 12px;
     }
 
     .popover-sep {
       height: 1px;
       background: rgba(148, 163, 184, 0.28);
-      margin: 2px 0;
+      margin: 2px 4px;
     }
-
-    /* Modo Zen */
-    body.zen-mode .top-bar,
-    body.zen-mode .bottom-dock,
-    body.zen-mode .cam-controls,
-    body.zen-mode .layer-slicer,
-    body.zen-mode .hint-pill {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(8px);
-    }
-    body.zen-mode .top-bar { transform: translate(-50%, -14px); }
-    body.zen-mode .bottom-dock { transform: translate(-50%, 14px); }
-
-    .zen-exit-btn {
-      position: fixed;
-      top: calc(12px + env(safe-area-inset-top));
-      right: calc(12px + env(safe-area-inset-right));
-      z-index: 35;
-      display: none;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 13px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--glass-shadow);
-      transition: transform 0.14s ease;
-    }
-    .zen-exit-btn:hover { transform: translateY(-1px); }
-    body.zen-mode .zen-exit-btn { display: inline-flex; }
 
     /* Cortador de capas vertical */
     .layer-slicer {
       position: fixed;
-      right: calc(14px + env(safe-area-inset-right));
-      top: calc(72px + env(safe-area-inset-top));
-      width: 66px;
-      padding: 8px 6px;
-      border-radius: var(--radius-lg);
+      right: calc(12px + env(safe-area-inset-right));
+      top: 50%;
+      transform: translateY(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      padding: 10px 7px;
+      border-radius: var(--radius-lg);
       z-index: 20;
+      width: 58px;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
     .slicer-title {
       font-size: 10px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
       text-align: center;
+      line-height: 1.1;
     }
 
     .slicer-val {
       font-family: 'Fredoka', sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--accent);
     }
 
     .slicer-badge {
+      display: none;
       font-size: 9px;
       font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: #f59e0b;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: var(--accent);
       color: #ffffff;
-      display: none;
-    }
-    .slicer-badge.active { display: inline-block; }
-
-    .slicer-slider-wrap {
-      height: 112px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .slicer-slider {
-      width: 106px;
-      transform: rotate(-90deg);
-      accent-color: var(--accent);
-      cursor: pointer;
+    .slicer-badge.active {
+      display: inline-block;
     }
 
     .slicer-mini-btn {
       width: 28px;
       height: 24px;
       border-radius: 7px;
-      border: none;
-      background: rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(148, 163, 184, 0.16);
       color: var(--text-main);
       font-weight: 700;
       cursor: pointer;
-      font-size: 13px;
     }
-    .slicer-mini-btn:hover { background: rgba(148, 163, 184, 0.32); }
 
-    .slicer-reset {
-      width: 100%;
-      height: 22px;
-      border-radius: 7px;
-      border: none;
-      background: rgba(59, 130, 246, 0.16);
-      color: var(--accent);
-      font-size: 10px;
-      font-weight: 700;
+    .slicer-slider-wrap {
+      height: 112px;
+      width: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slicer-slider {
+      width: 104px;
+      transform: rotate(-90deg);
+      accent-color: var(--accent);
       cursor: pointer;
     }
-    .slicer-reset:hover { background: var(--accent); color: #ffffff; }
+
+    .slicer-reset {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 5px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
     /* Controles de cámara */
     .cam-controls {
       position: fixed;
-      right: calc(14px + env(safe-area-inset-right));
-      bottom: calc(84px + env(safe-area-inset-bottom));
+      right: calc(12px + env(safe-area-inset-right));
+      bottom: calc(88px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -377,20 +535,23 @@
     /* Ayuda rápida */
     .hint-pill {
       position: fixed;
-      left: calc(14px + env(safe-area-inset-left));
-      bottom: calc(86px + env(safe-area-inset-bottom));
-      padding: 8px 12px;
+      left: calc(12px + env(safe-area-inset-left));
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      padding: 8px 11px;
       border-radius: var(--radius-md);
       font-size: 11px;
       line-height: 1.45;
       color: var(--text-muted);
       z-index: 18;
-      pointer-events: none;
+      max-width: 290px;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
-    .hint-pill strong { color: var(--text-main); }
 
-    /* Paleta inferior de bloques y muebles */
+    .hint-pill strong {
+      color: var(--text-main);
+    }
+
+    /* Paleta inferior */
     .bottom-dock {
       position: fixed;
       bottom: calc(10px + env(safe-area-inset-bottom));
@@ -398,10 +559,10 @@
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
+      gap: 8px;
+      padding: 7px 10px;
       border-radius: var(--radius-lg);
-      z-index: 20;
+      z-index: 22;
       max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
@@ -410,127 +571,154 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
-      padding-right: 6px;
-      border-right: 1px solid rgba(148, 163, 184, 0.32);
       flex-shrink: 0;
     }
 
     .pal-tab {
-      height: 17px;
-      padding: 0 7px;
-      border: none;
-      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
       background: rgba(148, 163, 184, 0.14);
-      color: var(--text-muted);
-      font-size: 9.5px;
+      color: var(--text-main);
+      font-size: 10px;
       font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
       cursor: pointer;
-      transition: all 0.12s ease;
-      white-space: nowrap;
     }
 
-    .pal-tab:hover { background: rgba(148, 163, 184, 0.28); color: var(--text-main); }
-    .pal-tab.active { background: var(--accent); color: #ffffff; }
+    .pal-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
 
     .palette-scroll {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       overflow-x: auto;
       scrollbar-width: none;
-      max-width: calc(100vw - 110px);
+      padding: 2px 1px;
     }
-    .palette-scroll::-webkit-scrollbar { display: none; }
+
+    .palette-scroll::-webkit-scrollbar {
+      display: none;
+    }
 
     .block-btn {
       position: relative;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
-      width: 54px;
-      height: 54px;
-      flex-shrink: 0;
       border-radius: 11px;
       border: 2px solid transparent;
-      background: rgba(148, 163, 184, 0.12);
+      background: rgba(148, 163, 184, 0.14);
       color: var(--text-main);
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .block-btn:hover {
       transform: translateY(-2px);
-      background: rgba(148, 163, 184, 0.22);
+      background: rgba(148, 163, 184, 0.24);
     }
 
     .block-btn.selected {
       border-color: var(--accent);
-      background: rgba(59, 130, 246, 0.16);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(59, 130, 246, 0.24);
+      background: rgba(59, 130, 246, 0.18);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
     }
 
     .block-swatch {
       width: 24px;
       height: 24px;
       border-radius: 7px;
+      border: 1px solid rgba(15, 23, 42, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 2px 5px rgba(0, 0, 0, 0.12);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
     }
 
     .block-name {
       font-size: 9.5px;
       font-weight: 600;
       line-height: 1;
+      max-width: 48px;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .block-key {
       position: absolute;
-      top: 3px;
+      top: 2px;
       right: 4px;
       font-size: 8.5px;
       font-weight: 700;
       color: var(--text-muted);
-      opacity: 0.85;
     }
 
-    /* Tooltip de entidades */
-    .entity-tooltip {
-      position: fixed;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.86);
-      color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 600;
+    /* Modo Zen */
+    body.zen-mode .top-bar,
+    body.zen-mode .bottom-dock,
+    body.zen-mode .layer-slicer,
+    body.zen-mode .cam-controls,
+    body.zen-mode .hint-pill {
+      opacity: 0;
       pointer-events: none;
-      z-index: 30;
-      display: none;
-      white-space: nowrap;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     }
 
-    /* Flash de cámara */
-    .camera-flash {
+    #btnExitZen {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      right: calc(12px + env(safe-area-inset-right));
+      display: none;
+      z-index: 30;
+    }
+
+    body.zen-mode #btnExitZen {
+      display: inline-flex;
+    }
+
+    /* Flash de cámara y tooltip */
+    #cameraFlash {
       position: fixed;
       inset: 0;
       background: #ffffff;
       opacity: 0;
       pointer-events: none;
       z-index: 60;
-      transition: opacity 0.28s ease-out;
+      transition: opacity 0.35s ease;
     }
-    .camera-flash.flash { opacity: 0.85; transition: none; }
 
-    /* Notificaciones Toast */
+    #cameraFlash.flash {
+      opacity: 0.75;
+      transition: none;
+    }
+
+    #entityTooltip {
+      position: fixed;
+      display: none;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 35;
+      white-space: nowrap;
+    }
+
+    /* Notificaciones toast */
     .toast-container {
       position: fixed;
-      top: calc(62px + env(safe-area-inset-top));
+      top: calc(60px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -545,52 +733,52 @@
       padding: 8px 14px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.88);
-      color: #ffffff;
+      color: #f8fafc;
       font-size: 12.5px;
       font-weight: 600;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
-      animation: toastIn 0.2s ease forwards;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
     }
 
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(-8px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* Modales (Partidas y Foto PNG) */
+    /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.52);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 50;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
 
     .modal-card {
       width: 100%;
-      max-width: 560px;
-      max-height: 88vh;
+      max-width: 520px;
+      max-height: 86dvh;
       overflow-y: auto;
-      border-radius: 18px;
       background: var(--glass-bg-strong);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
-      padding: 18px;
-      color: var(--text-main);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 10px;
     }
+
     .modal-header h2 {
       margin: 0;
       font-family: 'Fredoka', sans-serif;
@@ -600,8 +788,8 @@
     .save-form {
       display: flex;
       gap: 8px;
-      margin-bottom: 12px;
     }
+
     .save-input {
       flex: 1;
       height: 36px;
@@ -613,50 +801,55 @@
       font-size: 13px;
       outline: none;
     }
-    .save-input:focus { border-color: var(--accent); }
 
     .saves-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-height: 300px;
+      gap: 8px;
+      max-height: 280px;
       overflow-y: auto;
-      margin-bottom: 12px;
     }
 
     .save-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 8px;
       border-radius: 12px;
       background: rgba(148, 163, 184, 0.12);
       border: 1px solid rgba(148, 163, 184, 0.22);
     }
+
     .save-thumb {
-      width: 84px;
-      height: 54px;
+      width: 72px;
+      height: 46px;
       border-radius: 8px;
       object-fit: cover;
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.15);
       flex-shrink: 0;
     }
-    .save-info { flex: 1; min-width: 0; }
+
+    .save-info {
+      flex: 1;
+      min-width: 0;
+    }
+
     .save-name {
+      font-size: 13px;
       font-weight: 700;
-      font-size: 13.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .save-meta {
       font-size: 11px;
       color: var(--text-muted);
-      margin-top: 2px;
     }
+
     .save-actions {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
@@ -666,106 +859,89 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.24);
     }
 
     .photo-preview-box {
       width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background-image:
-        linear-gradient(45deg, rgba(148, 163, 184, 0.2) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(148, 163, 184, 0.2) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.2) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.2) 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 16px 16px;
     }
+
     .photo-preview-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
       display: block;
+      width: 100%;
+      height: auto;
+      max-height: 260px;
+      object-fit: contain;
     }
 
     .photo-opts {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 14px;
       font-size: 12.5px;
     }
+
     .photo-opts label {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       cursor: pointer;
     }
 
-    @media (max-width: 900px) {
+    /* Responsive móvil (iPhone 13 y Android) */
+    @media (max-width: 820px) {
+      .brand-text, .btn-label-hide { display: none; }
       .hint-pill { display: none; }
-      .cam-controls { bottom: calc(78px + env(safe-area-inset-bottom)); right: calc(8px + env(safe-area-inset-right)); }
-      .layer-slicer { right: calc(8px + env(safe-area-inset-right)); top: calc(64px + env(safe-area-inset-top)); width: 58px; padding: 6px 5px; }
-      .slicer-slider-wrap { height: 86px; }
-      .slicer-slider { width: 82px; }
-      .brand span { display: none; }
-      .btn-label-hide { display: none; }
-    }
-
-    /* Adaptación específica para iPhone 13 (390px vertical) y celulares Android */
-    @media (max-width: 640px) {
       .top-bar {
-        top: calc(6px + env(safe-area-inset-top));
         padding: 5px 7px;
         overflow-x: auto;
         scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
       }
       .top-bar::-webkit-scrollbar { display: none; }
-      .top-row { gap: 3px; }
-      .brand { display: none; }
-      .btn { height: 34px; padding: 0 8px; font-size: 12px; }
-      .btn.icon-only { width: 34px; }
-      .tpl-select { height: 34px; font-size: 11.5px; max-width: 94px; }
+      .menu-wrap { position: static; }
       .popover-menu {
         position: fixed;
-        top: calc(54px + env(safe-area-inset-top));
+        top: calc(56px + env(safe-area-inset-top));
         left: 50%;
         transform: translateX(-50%);
-        min-width: 210px;
       }
-      .bottom-dock {
-        bottom: calc(6px + env(safe-area-inset-bottom));
-        padding: 5px 6px;
-        gap: 5px;
-      }
-      .block-btn { width: 48px; height: 48px; border-radius: 10px; }
-      .block-swatch { width: 21px; height: 21px; }
-      .block-name { font-size: 9px; }
-      .block-key { display: none; }
       .layer-slicer {
-        top: calc(56px + env(safe-area-inset-top));
-        width: 52px;
-        padding: 5px 4px;
-        gap: 4px;
+        right: calc(8px + env(safe-area-inset-right));
+        width: 50px;
+        padding: 8px 5px;
       }
-      .slicer-title { font-size: 9px; }
-      .slicer-val { font-size: 11.5px; }
-      .slicer-slider-wrap { height: 74px; }
-      .slicer-slider { width: 70px; }
       .cam-controls {
         bottom: calc(68px + env(safe-area-inset-bottom));
         gap: 4px;
         padding: 5px;
       }
       .cam-controls .btn.icon-only { width: 32px; height: 32px; }
+      .play-dpad {
+        left: calc(8px + env(safe-area-inset-left));
+        bottom: calc(66px + env(safe-area-inset-bottom));
+        grid-template-columns: repeat(3, 34px);
+        grid-template-rows: repeat(3, 34px);
+      }
+      .dpad-btn { width: 34px; height: 34px; font-size: 13px; }
+      .tamagotchi-hud {
+        top: calc(52px + env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(352px, calc(100vw - 20px));
+        padding: 7px 10px;
+        gap: 5px;
+      }
+      body.zen-mode .tamagotchi-hud { transform: translate(-50%, -10px); }
+      .tama-bars {
+        grid-template-columns: 1fr 1fr;
+        gap: 5px 10px;
+      }
+      .tama-stat-label { width: 58px; font-size: 10px; }
       .photo-opts { grid-template-columns: 1fr; }
     }
 
@@ -773,52 +949,62 @@
     @media (max-height: 460px) {
       .top-bar { top: calc(4px + env(safe-area-inset-top)); padding: 4px 8px; }
       .bottom-dock { bottom: calc(4px + env(safe-area-inset-bottom)); padding: 4px 6px; }
+      .play-dock { bottom: calc(4px + env(safe-area-inset-bottom)); padding: 4px 7px; }
+      .tamagotchi-hud {
+        top: calc(44px + env(safe-area-inset-top));
+        left: calc(8px + env(safe-area-inset-left));
+        transform: none;
+        width: 214px;
+        padding: 5px 8px;
+        gap: 4px;
+      }
+      body.zen-mode .tamagotchi-hud { transform: translateY(-10px); }
+      .tama-bars { grid-template-columns: 1fr 1fr; gap: 3px 6px; }
+      .tama-stat-label { width: 52px; font-size: 9.5px; }
+      .play-dpad {
+        left: calc(8px + env(safe-area-inset-left));
+        bottom: calc(56px + env(safe-area-inset-bottom));
+        grid-template-columns: repeat(3, 30px);
+        grid-template-rows: repeat(3, 30px);
+        padding: 4px;
+      }
+      .dpad-btn { width: 30px; height: 30px; font-size: 12px; }
       .block-btn { width: 44px; height: 44px; }
-      .block-key { display: none; }
-      .layer-slicer {
-        top: calc(50px + env(safe-area-inset-top));
-        width: 52px;
-        padding: 4px;
-        gap: 3px;
-      }
-      .slicer-slider-wrap { height: 64px; }
-      .slicer-slider { width: 60px; }
+      .layer-slicer { padding: 6px 4px; gap: 3px; }
+      .slicer-slider-wrap { height: 78px; }
+      .slicer-slider { width: 72px; }
       .cam-controls {
-        left: calc(10px + env(safe-area-inset-left));
-        right: auto;
-        bottom: calc(60px + env(safe-area-inset-bottom));
         flex-direction: row;
-        padding: 4px;
+        right: auto;
+        left: calc(10px + env(safe-area-inset-left));
+        bottom: calc(58px + env(safe-area-inset-bottom));
       }
-      .cam-controls .btn.icon-only { width: 30px; height: 30px; }
     }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
-  <div class="camera-flash" id="cameraFlash"></div>
-  <div class="entity-tooltip" id="entityTooltip"></div>
-  <button class="zen-exit-btn" id="btnExitZen" title="Salir de Modo Zen (Z o Esc)">👁️ Salir de Zen</button>
+  <div id="cameraFlash"></div>
+  <button class="btn glass" id="btnExitZen" title="Salir del Modo Zen (Z o Esc)">👁️ Mostrar controles</button>
+  <div id="entityTooltip"></div>
 
-  <!-- Barra superior limpia en una sola fila con menús desplegables -->
-  <header class="top-bar glass" id="topBar">
+  <!-- Barra superior -->
+  <header class="top-bar glass">
     <div class="top-row">
-      <div class="brand" title="Mini Constructor 3D">
-        🧱 <span>Mini Constructor</span>
-      </div>
-      <div class="divider"></div>
+      <div class="brand">🧱 <span class="brand-text">Mini Constructor</span></div>
       <select id="templateSelect" class="tpl-select" title="Elegir plantilla">
         <option value="blanco">⬜ En blanco</option>
         <option value="casita" selected>🏠 Casita</option>
         <option value="cabana">❄️ Cabaña</option>
         <option value="isla">🏝️ Isla</option>
       </select>
-      <div class="divider"></div>
-      <button class="btn" id="btnErase" title="Herramienta Borrar (o clic derecho)">🧹 <span class="btn-label-hide">Borrar</span></button>
-      <button class="btn" id="btnRotateBlock" title="Rotar bloque antes de colocar (Tecla R)">🔄 <span class="btn-label-hide">Rotar</span></button>
+      <button class="btn" id="btnPlayMode" title="Jugar en tu casa sin construir (Tecla G)">🎮 <span class="btn-label-hide">Jugar</span></button>
+      <div class="divider build-only"></div>
+      <button class="btn build-only" id="btnErase" title="Herramienta Borrar (o clic derecho)">🧹 <span class="btn-label-hide">Borrar</span></button>
+      <button class="btn build-only" id="btnRotateBlock" title="Rotar bloque antes de colocar (Tecla R)">🔄 <span class="btn-label-hide">Rotar</span></button>
 
       <!-- Menú desplegable: Herramientas -->
-      <div class="menu-wrap">
+      <div class="menu-wrap build-only">
         <button class="btn" id="btnMenuTools" data-menu="menuTools" title="Herramientas de construcción">🛠️ <span class="btn-label-hide">Herram.</span> ▾</button>
         <div class="popover-menu" id="menuTools">
           <button class="btn" id="btnFill" title="Balde de relleno 2D (Tecla B)">🪣 Balde de relleno (B)</button>
@@ -852,9 +1038,9 @@
         </div>
       </div>
 
-      <div class="divider"></div>
-      <button class="btn icon-only" id="btnUndo" title="Deshacer (Ctrl+Z)">↩️</button>
-      <button class="btn icon-only" id="btnRedo" title="Rehacer (Ctrl+Y / Ctrl+Shift+Z)">↪️</button>
+      <div class="divider build-only"></div>
+      <button class="btn icon-only build-only" id="btnUndo" title="Deshacer (Ctrl+Z)">↩️</button>
+      <button class="btn icon-only build-only" id="btnRedo" title="Rehacer (Ctrl+Y / Ctrl+Shift+Z)">↪️</button>
       <div class="divider"></div>
       <button class="btn" id="btnSaves" title="Guardar y cargar partidas (Ctrl+S)">💾 <span class="btn-label-hide">Partidas</span></button>
       <button class="btn" id="btnPhoto" title="Sacar foto PNG limpia (Tecla F)">📷 <span class="btn-label-hide">Foto</span></button>
@@ -902,6 +1088,58 @@
     </div>
     <div class="palette-scroll" id="blockPalette"></div>
   </nav>
+
+  <!-- Cruceta de movimiento para Modo Jugar -->
+  <div class="play-dpad glass" id="playDpad" aria-label="Controles de movimiento del gatito">
+    <div></div>
+    <button class="dpad-btn" data-dir="up" title="Arriba (W / ↑)">▲</button>
+    <div></div>
+    <button class="dpad-btn" data-dir="left" title="Izquierda (A / ←)">◀</button>
+    <button class="dpad-btn dpad-center" id="btnDpadMeow" title="Miau (X)">🐱</button>
+    <button class="dpad-btn" data-dir="right" title="Derecha (D / →)">▶</button>
+    <div></div>
+    <button class="dpad-btn" data-dir="down" title="Abajo (S / ↓)">▼</button>
+    <div></div>
+  </div>
+
+  <!-- Panel Tamagotchi de cuidados en Modo Jugar -->
+  <aside class="tamagotchi-hud glass" id="tamagotchiHud" aria-label="Estado y cuidados del gatito">
+    <div class="tama-header">
+      <span class="tama-mood" id="tamaMoodText">😸 Súper feliz</span>
+      <span class="tama-lvl" id="tamaLevelBadge">⭐ Amistad Nv.1</span>
+    </div>
+    <div class="tama-bars">
+      <div class="tama-stat" title="Hambre: dale comida con el platito o pescados">
+        <span class="tama-stat-label">🍖 Hambre</span>
+        <div class="tama-bar-track"><div class="tama-bar-fill" id="barHunger" style="width:84%;background:#f59e0b;"></div></div>
+      </div>
+      <div class="tama-stat" title="Cariño: acaricialo, maullá o jugá con el ovillo">
+        <span class="tama-stat-label">❤️ Cariño</span>
+        <div class="tama-bar-track"><div class="tama-bar-fill" id="barHappiness" style="width:86%;background:#fb7185;"></div></div>
+      </div>
+      <div class="tama-stat" title="Energía: usá Descansar o su camita para recargar">
+        <span class="tama-stat-label">⚡ Energía</span>
+        <div class="tama-bar-track"><div class="tama-bar-fill" id="barEnergy" style="width:90%;background:#38bdf8;"></div></div>
+      </div>
+      <div class="tama-stat" title="Limpieza: cepillalo para mantenerlo brillante">
+        <span class="tama-stat-label">🧼 Limpieza</span>
+        <div class="tama-bar-track"><div class="tama-bar-fill" id="barHygiene" style="width:92%;background:#34d399;"></div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Barra inferior de acciones en Modo Jugar -->
+  <div class="play-dock glass" id="playDock" aria-label="Acciones de Modo Jugar">
+    <button class="btn" id="btnPlayFeed" title="Servir comida en el platito y llamar al gatito">🍖 Comer</button>
+    <button class="btn" id="btnPlayToy" title="Jugar con el ovillo de lana (+Cariño)">🧶 Jugar</button>
+    <button class="btn" id="btnPlayGroom" title="Cepillar y limpiar al gatito (+Limpieza)">🧼 Cepillar</button>
+    <button class="btn" id="btnPlayRest" title="Sentarse o dormir para recuperar energía">💤 Descansar</button>
+    <button class="btn" id="btnPlayMeow" title="Maullar y llamar a tu amigo (X)">🗣️ Miau</button>
+    <button class="btn" id="btnPlayJump" title="Saltar (Espacio)">⬆️ Saltar</button>
+    <button class="btn" id="btnPlayInterior" title="Ver el interior de la casa">🏠 Ver interior</button>
+    <button class="btn active" id="btnPlayTreats" title="Esconder 5 pescaditos dorados para buscar">🐟 Premios</button>
+    <span class="treat-badge" id="treatBadge" style="display:none;">🐟 0/5</span>
+  </div>
 
   <!-- Notificaciones -->
   <div class="toast-container" id="toastContainer"></div>
@@ -1045,6 +1283,23 @@
         tool: 'build',  // build | erase | fill | eyedropper | bowl | bed | yarn
         symmetry: false,
         zenMode: false,
+        playMode: false,
+        interiorPeek: false,
+        autoInteriorPeek: false,
+        playKeys: { up: false, down: false, left: false, right: false },
+        walkMarker: null,
+        treats: [],
+        treatsCollected: 0,
+        treatsTotal: 0,
+        tama: {
+          hunger: 84,
+          happiness: 86,
+          energy: 90,
+          hygiene: 92,
+          xp: 0,
+          level: 1,
+          alertCooldown: 0
+        },
         rot: 0,         // cámara 0..3
         blockRot: 0,    // orientación de bloque 0..3
         zoom: 1.0,
@@ -1263,6 +1518,36 @@
             gain.gain.setValueAtTime(0.07, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
             osc.start(now); osc.stop(now + 0.075);
+          } else if (type === 'jump') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.11);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now); osc.stop(now + 0.13);
+          } else if (type === 'collect') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(587, now);
+            osc.frequency.setValueAtTime(880, now + 0.07);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now); osc.stop(now + 0.19);
+          } else if (type === 'win') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523, now);
+            osc.frequency.setValueAtTime(659, now + 0.09);
+            osc.frequency.setValueAtTime(784, now + 0.18);
+            osc.frequency.setValueAtTime(1046, now + 0.27);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now); osc.stop(now + 0.46);
+          } else if (type === 'groom') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(620, now);
+            osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now); osc.stop(now + 0.17);
           }
         } catch (e) {}
       }
@@ -2197,28 +2482,61 @@
       // =========================================================================
       // 9. OBJETOS INTERACTIVOS (PLATITO, CAMITA, OVILLO) Y GATITOS + BFS
       // =========================================================================
-      function isPassableForCat(x, y, z) {
+      function isWalkableSupport(id) {
+        if (id === 0) return false;
+        const def = BLOCK_MAP[id];
+        if (!def) return false;
+        if (def.water || def.lantern || def.flowers || def.door || def.fence || def.chimney || def.nonSolid) return false;
+        if (def.table || def.chair || def.bookshelf || def.plant) return false;
+        return true;
+      }
+
+      function isPassableForCat(x, y, z, allowClosedDoors = false) {
+        if (z < 0 || z >= GRID_Z) return true;
         const b = getBlock(x, y, z);
         if (b === 0) return true;
         if (b === 12 || b === 19) return true; // Flores y Alfombra
         if (b === 13) {
+          if (allowClosedDoors) return true;
           const m = getMeta(x, y, z);
           return !!(m && m.open);
         }
         return false;
       }
 
-      function getWalkHeightAt(x, y) {
+      function canStandAt(x, y, z, allowClosedDoors = false) {
+        if (x < 0 || x >= GRID_X || y < 0 || y >= GRID_Y || z < 0 || z >= GRID_Z) return false;
+        if (!isPassableForCat(x, y, z, allowClosedDoors)) return false;
+        if (z === 0) return true;
+        return isWalkableSupport(getBlock(x, y, z - 1));
+      }
+
+      // Devuelve la altura caminable en (x, y) alcanzable desde currentZ (ignora techos superiores)
+      function getStepHeightAt(x, y, currentZ, allowClosedDoors = false) {
         if (x < 0 || x >= GRID_X || y < 0 || y >= GRID_Y) return -1;
-        for (let z = GRID_Z - 1; z >= 0; z--) {
-          const b = getBlock(x, y, z);
-          if (b === 0) continue;
-          if (isPassableForCat(x, y, z)) continue;
-          const def = BLOCK_MAP[b];
-          if (def.water || def.fence || def.chimney || def.table || def.chair || def.bookshelf || def.plant) return -1;
-          return z + 1 < GRID_Z ? z + 1 : -1;
+        const cz = Math.max(0, Math.min(GRID_Z - 1, Math.round(currentZ)));
+        const candidates = [cz, cz - 1, cz + 1];
+        for (const nz of candidates) {
+          if (canStandAt(x, y, nz, allowClosedDoors)) return nz;
         }
-        return 0;
+        return -1;
+      }
+
+      // Altura base más baja disponible en (x, y) para ubicar gatitos al inicio
+      function getLowestWalkHeightAt(x, y) {
+        if (x < 0 || x >= GRID_X || y < 0 || y >= GRID_Y) return -1;
+        for (let z = 0; z < GRID_Z; z++) {
+          if (canStandAt(x, y, z, true)) return z;
+        }
+        return -1;
+      }
+
+      function hasRoofAbove(x, y, z) {
+        if (x < 0 || x >= GRID_X || y < 0 || y >= GRID_Y) return false;
+        for (let checkZ = Math.max(0, Math.round(z) + 2); checkZ < GRID_Z; checkZ++) {
+          if (getBlock(x, y, checkZ) !== 0) return true;
+        }
+        return false;
       }
 
       function placeCatsSafely() {
@@ -2231,7 +2549,7 @@
               for (let dy = -r; dy <= r && !found; dy++) {
                 const cx = Math.max(0, Math.min(GRID_X - 1, startX + dx));
                 const cy = Math.max(0, Math.min(GRID_Y - 1, startY + dy));
-                const h = getWalkHeightAt(cx, cy);
+                const h = getLowestWalkHeightAt(cx, cy);
                 if (h >= 0) {
                   cat.x = cat.tx = cx;
                   cat.y = cat.ty = cy;
@@ -2246,24 +2564,23 @@
         });
       }
 
-      function findPathBFS(sx, sy, tx, ty) {
-        const startH = getWalkHeightAt(sx, sy);
-        const goalH = getWalkHeightAt(tx, ty);
-        if (startH < 0 || goalH < 0) return null;
+      function findPathBFS(sx, sy, sz, tx, ty, goalZ = null, allowClosedDoors = true) {
+        const startH = getStepHeightAt(sx, sy, sz, allowClosedDoors);
+        if (startH < 0) return null;
 
         const q = [[sx, sy, startH]];
         const cameFrom = new Map();
-        const key = (x, y) => `${x},${y}`;
-        cameFrom.set(key(sx, sy), null);
+        const key = (x, y, z) => `${x},${y},${z}`;
+        cameFrom.set(key(sx, sy, startH), null);
 
         while (q.length) {
           const [cx, cy, cz] = q.shift();
-          if (cx === tx && cy === ty) {
+          if (cx === tx && cy === ty && (goalZ === null || cz === goalZ)) {
             const path = [];
-            let cur = [cx, cy];
+            let cur = [cx, cy, cz];
             while (cur) {
               path.push(cur);
-              cur = cameFrom.get(key(cur[0], cur[1]));
+              cur = cameFrom.get(key(cur[0], cur[1], cur[2]));
             }
             path.reverse();
             path.shift();
@@ -2273,11 +2590,11 @@
           for (const [dx, dy] of dirs) {
             const nx = cx + dx, ny = cy + dy;
             if (nx < 0 || nx >= GRID_X || ny < 0 || ny >= GRID_Y) continue;
-            const nk = key(nx, ny);
+            const nh = getStepHeightAt(nx, ny, cz, allowClosedDoors);
+            if (nh < 0) continue;
+            const nk = key(nx, ny, nh);
             if (cameFrom.has(nk)) continue;
-            const nh = getWalkHeightAt(nx, ny);
-            if (nh < 0 || Math.abs(nh - cz) > 1) continue;
-            cameFrom.set(nk, [cx, cy]);
+            cameFrom.set(nk, [cx, cy, cz]);
             q.push([nx, ny, nh]);
           }
         }
@@ -2289,7 +2606,7 @@
         state.cats.forEach((cat, idx) => {
           if (idx === 0 && !state.showCat) return;
           if (idx === 1 && !state.showCat2) return;
-          const path = findPathBFS(Math.round(cat.x), Math.round(cat.y), state.bowl.x, state.bowl.y);
+          const path = findPathBFS(Math.round(cat.x), Math.round(cat.y), cat.z, state.bowl.x, state.bowl.y, state.bowl.z, true);
           if (path) {
             cat.path = path;
             cat.state = 'gotoBowl';
@@ -2306,10 +2623,555 @@
         state.particles.push({ x, y, z, text, color, vy, life, maxLife: life, vx: (Math.random() - 0.5) * 10 });
       }
 
+      // =========================================================================
+      // 9B. MODO JUGAR (CONTROL DIRECTO DEL GATITO, INTERACCIÓN Y PREMIOS)
+      // =========================================================================
+      function togglePlayMode(forceVal) {
+        const next = forceVal !== undefined ? !!forceVal : !state.playMode;
+        if (next === state.playMode) return;
+        state.playMode = next;
+        state.playKeys = { up: false, down: false, left: false, right: false };
+        state.walkMarker = null;
+        closePopovers();
+        playSound('click');
+
+        if (state.playMode) {
+          state.showCat = true;
+          state.tool = 'build';
+          state.autoInteriorPeek = false;
+          const cat = state.cats[0];
+          cat.path = [];
+          cat.state = 'idle';
+          cat.emote = '🎮';
+          cat.emoteTimer = 1.8;
+          syncTamagotchiUI();
+          showToast('🎮 ¡Modo Jugar! Cuidá a tu gatito o recorré tu casa');
+        } else {
+          if (state.interiorPeek || state.autoInteriorPeek) {
+            state.interiorPeek = false;
+            state.autoInteriorPeek = false;
+            setLayerLimit(GRID_Z);
+          }
+          state.treats = [];
+          state.treatsCollected = 0;
+          state.treatsTotal = 0;
+          showToast('🧱 Volviste al Modo Construir');
+        }
+        syncUIState();
+      }
+
+      function playerCatJump() {
+        const cat = state.cats[0];
+        if (!cat) return;
+        if (cat.state === 'sleep' || cat.state === 'sit') cat.state = 'idle';
+        cat.hop = 13;
+        playSound('jump');
+        spawnParticle(cat.x, cat.y, cat.z + 0.7, '✨', '#fde047', 12, 0.7);
+      }
+
+      function playerCatMeow() {
+        const cat = state.cats[0];
+        if (!cat) return;
+        playSound('meow');
+        cat.emote = '♪';
+        cat.emoteTimer = 1.5;
+        cat.hop = Math.max(cat.hop, 6);
+        spawnParticle(cat.x, cat.y, cat.z + 0.9, '♪', '#38bdf8', 14, 1.0);
+        if (state.playMode) {
+          state.tama.happiness = Math.min(100, state.tama.happiness + 4);
+          gainCareXp(3);
+          syncTamagotchiUI();
+        }
+
+        // Si está el gatito amigo, responde y corre hacia vos
+        if (state.showCat2 && state.cats[1]) {
+          const friend = state.cats[1];
+          const path = findPathBFS(Math.round(friend.x), Math.round(friend.y), friend.z, Math.round(cat.x), Math.round(cat.y), Math.round(cat.z), true);
+          if (path && path.length > 1) {
+            path.pop();
+            friend.path = path;
+            friend.state = 'walk';
+          }
+          friend.emote = '❤';
+          friend.emoteTimer = 1.8;
+        }
+      }
+
+      function playerCatRest() {
+        const cat = state.cats[0];
+        if (!cat) return;
+        cat.path = [];
+        if (cat.state === 'sleep') {
+          cat.state = 'idle';
+          cat.emote = '!';
+          cat.emoteTimer = 1.0;
+          showToast('🐱 ¡Arriba a jugar!');
+        } else if (cat.state === 'sit') {
+          cat.state = 'sleep';
+          cat.timer = 999;
+          showToast('💤 El gatito se acostó a dormir');
+        } else {
+          cat.state = 'sit';
+          cat.timer = 999;
+          showToast('🐱 El gatito se sentó a descansar');
+        }
+        playSound('click');
+      }
+
+      function gainCareXp(amount) {
+        const t = state.tama;
+        t.xp += amount;
+        const needed = t.level * 50;
+        if (t.xp >= needed) {
+          t.xp -= needed;
+          t.level++;
+          playSound('win');
+          const cat = state.cats[0];
+          if (cat) {
+            cat.hop = 12;
+            cat.emote = '⭐';
+            cat.emoteTimer = 2.0;
+            spawnParticle(cat.x, cat.y, cat.z + 1.0, `⭐ Nv.${t.level}!`, '#facc15', 16, 1.4);
+          }
+          showToast(`⭐ ¡Nivel de amistad ${t.level} alcanzado!`);
+        }
+      }
+
+      function findAdjacentWalkable(cat) {
+        const cx = Math.round(cat.x), cy = Math.round(cat.y);
+        const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+        for (const [dx, dy] of dirs) {
+          const nx = cx + dx, ny = cy + dy;
+          const nh = getStepHeightAt(nx, ny, cat.z, false);
+          if (nh >= 0) return { x: nx, y: ny, z: nh };
+        }
+        const here = getStepHeightAt(cx, cy, cat.z, false);
+        return here >= 0 ? { x: cx, y: cy, z: here } : null;
+      }
+
+      function feedPlayerCat() {
+        const cat = state.cats[0];
+        if (!cat) return;
+        if (!state.bowl) {
+          const spot = findAdjacentWalkable(cat);
+          if (!spot) {
+            showToast('⚠️ No hay suelo libre cerca para apoyar el platito');
+            return;
+          }
+          state.bowl = { x: spot.x, y: spot.y, z: spot.z, food: 100 };
+        } else {
+          state.bowl.food = 100;
+        }
+        const sx = Math.round(cat.x), sy = Math.round(cat.y);
+        if (sx === state.bowl.x && sy === state.bowl.y) {
+          cat.path = [];
+          cat.state = 'eat';
+          cat.timer = 0.25;
+        } else {
+          const path = findPathBFS(sx, sy, cat.z, state.bowl.x, state.bowl.y, state.bowl.z, true);
+          if (path && path.length) {
+            cat.path = path;
+            cat.state = 'gotoBowl';
+            state.walkMarker = { x: state.bowl.x, y: state.bowl.y, z: state.bowl.z, age: 0 };
+          } else {
+            // Si el platito quedó inaccesible, traerlo cerca del gatito
+            const spot = findAdjacentWalkable(cat);
+            if (spot) {
+              state.bowl.x = spot.x; state.bowl.y = spot.y; state.bowl.z = spot.z;
+              const p2 = findPathBFS(sx, sy, cat.z, spot.x, spot.y, spot.z, true);
+              if (p2) { cat.path = p2; cat.state = 'gotoBowl'; }
+            }
+          }
+        }
+        playSound('place');
+        showToast('🍖 ¡Platito servido! El gatito va a comer');
+      }
+
+      function playWithYarnCat() {
+        const cat = state.cats[0];
+        if (!cat) return;
+        if (!state.yarn || Math.hypot(state.yarn.x - cat.x, state.yarn.y - cat.y) > 4.5) {
+          const spot = findAdjacentWalkable(cat);
+          if (!spot) return;
+          state.yarn = { x: spot.x, y: spot.y, z: spot.z, vx: 0, vy: 0, roll: 0 };
+        }
+        const ang = Math.random() * Math.PI * 2;
+        state.yarn.vx = Math.cos(ang) * 3.4;
+        state.yarn.vy = Math.sin(ang) * 3.4;
+        if (cat.state === 'sleep' || cat.state === 'sit') cat.state = 'idle';
+        cat.hop = 11;
+        cat.emote = '🧶';
+        cat.emoteTimer = 1.6;
+        state.tama.happiness = Math.min(100, state.tama.happiness + 16);
+        state.tama.energy = Math.max(0, state.tama.energy - 3);
+        gainCareXp(12);
+        spawnParticle(cat.x, cat.y, cat.z + 0.9, '❤ +Cariño', '#fb7185', 15, 1.1);
+        playSound('meow');
+        syncTamagotchiUI();
+        showToast('🧶 ¡Jugando con el ovillo! (+Cariño)');
+      }
+
+      function groomPlayerCat() {
+        const cat = state.cats[0];
+        if (!cat) return;
+        if (cat.state === 'sleep') cat.state = 'idle';
+        cat.hop = 8;
+        cat.emote = '✨';
+        cat.emoteTimer = 1.8;
+        state.tama.hygiene = 100;
+        state.tama.happiness = Math.min(100, state.tama.happiness + 10);
+        gainCareXp(14);
+        for (let i = 0; i < 6; i++) {
+          spawnParticle(
+            cat.x + (Math.random() - 0.5) * 0.8,
+            cat.y + (Math.random() - 0.5) * 0.8,
+            cat.z + 0.6 + Math.random() * 0.5,
+            i % 2 === 0 ? '🫧' : '✨',
+            '#34d399',
+            14 + Math.random() * 6,
+            1.2
+          );
+        }
+        playSound('groom');
+        syncTamagotchiUI();
+        showToast('🧼 ¡Cepillado y limpito! (+Limpieza)');
+      }
+
+      function syncTamagotchiUI() {
+        const t = state.tama;
+        const setBar = (id, val) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const v = Math.max(0, Math.min(100, Math.round(val)));
+          el.style.width = v + '%';
+          el.classList.toggle('low', v < 30);
+        };
+        setBar('barHunger', t.hunger);
+        setBar('barHappiness', t.happiness);
+        setBar('barEnergy', t.energy);
+        setBar('barHygiene', t.hygiene);
+
+        const lvlEl = document.getElementById('tamaLevelBadge');
+        if (lvlEl) lvlEl.textContent = `⭐ Amistad Nv.${t.level}`;
+
+        const moodEl = document.getElementById('tamaMoodText');
+        if (moodEl) {
+          const cat = state.cats[0];
+          if (cat && cat.state === 'sleep') moodEl.textContent = '💤 Durmiendo...';
+          else if (cat && cat.state === 'eat') moodEl.textContent = '😋 Comiendo rico';
+          else if (t.hunger < 30) moodEl.textContent = '🍖 Tiene hambre';
+          else if (t.energy < 28) moodEl.textContent = '🥱 Tiene sueño';
+          else if (t.hygiene < 30) moodEl.textContent = '🧼 Necesita cepillado';
+          else if (t.happiness < 35) moodEl.textContent = '🥺 Quiere mimos';
+          else if ((t.hunger + t.happiness + t.energy + t.hygiene) / 4 >= 80) moodEl.textContent = '😻 ¡Súper cuidado!';
+          else moodEl.textContent = '😸 Contento';
+        }
+      }
+
+      function updateTamagotchi(cat, dt) {
+        const t = state.tama;
+        const isMoving = Math.abs(cat.tx - cat.x) > 0.04 || Math.abs(cat.ty - cat.y) > 0.04
+          || state.playKeys.up || state.playKeys.down || state.playKeys.left || state.playKeys.right;
+
+        // Evolución gradual de las necesidades estilo Tamagotchi
+        if (cat.state === 'sleep') {
+          const onBed = state.bed && Math.hypot(state.bed.x - cat.x, state.bed.y - cat.y) < 0.8;
+          t.energy = Math.min(100, t.energy + (onBed ? 9.5 : 6.5) * dt);
+          t.hunger = Math.max(0, t.hunger - 0.22 * dt);
+          if (t.energy >= 100) {
+            cat.state = 'idle';
+            cat.emote = '⚡';
+            cat.emoteTimer = 1.6;
+            gainCareXp(10);
+            showToast('⚡ ¡Energía al 100%! El gatito descansó re bien');
+          }
+        } else {
+          t.hunger = Math.max(0, t.hunger - 0.48 * dt);
+          t.happiness = Math.max(0, t.happiness - (isMoving ? 0.18 : 0.36) * dt);
+          t.energy = Math.max(0, t.energy - (isMoving ? 0.55 : 0.25) * dt);
+          t.hygiene = Math.max(0, t.hygiene - (isMoving ? 0.44 : 0.20) * dt);
+        }
+
+        // Recordatorio visual cuando alguna necesidad baja del 30%
+        if (t.alertCooldown > 0) t.alertCooldown -= dt;
+        if (t.alertCooldown <= 0 && cat.state !== 'sleep' && cat.state !== 'eat') {
+          let warnEmote = null;
+          if (t.hunger < 30) warnEmote = '🍖';
+          else if (t.energy < 28) warnEmote = '💤';
+          else if (t.hygiene < 30) warnEmote = '🧼';
+          else if (t.happiness < 35) warnEmote = '💔';
+          if (warnEmote) {
+            cat.emote = warnEmote;
+            cat.emoteTimer = 2.0;
+            t.alertCooldown = 14;
+            playSound('meow');
+          }
+        }
+
+        syncTamagotchiUI();
+      }
+
+      function toggleInteriorPeek() {
+        state.interiorPeek = !state.interiorPeek;
+        state.autoInteriorPeek = false;
+        setLayerLimit(state.interiorPeek ? 4 : GRID_Z);
+        playSound('click');
+        syncUIState();
+        showToast(state.interiorPeek ? '🏠 Techo oculto para jugar adentro' : '🏠 Vista completa restaurada');
+      }
+
+      function spawnFishTreats() {
+        const cat = state.cats[0];
+        const sx = Math.round(cat.x), sy = Math.round(cat.y);
+        const startH = getStepHeightAt(sx, sy, cat.z, true);
+        if (startH < 0) {
+          showToast('⚠️ Colocá primero algo de suelo para esconder premios');
+          return;
+        }
+
+        // BFS para encontrar todas las celdas alcanzables (tanto afuera como adentro de la casa)
+        const reachable = [];
+        const q = [[sx, sy, startH]];
+        const seen = new Set([`${sx},${sy},${startH}`]);
+        while (q.length) {
+          const [cx, cy, cz] = q.shift();
+          if (Math.hypot(cx - sx, cy - sy) >= 2) reachable.push({ x: cx, y: cy, z: cz });
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || nx >= GRID_X || ny < 0 || ny >= GRID_Y) continue;
+            const nh = getStepHeightAt(nx, ny, cz, true);
+            const nk = `${nx},${ny},${nh}`;
+            if (nh < 0 || seen.has(nk)) continue;
+            seen.add(nk);
+            q.push([nx, ny, nh]);
+          }
+        }
+
+        if (!reachable.length) {
+          showToast('⚠️ No hay espacio suficiente para esconder pescaditos');
+          return;
+        }
+
+        reachable.sort(() => Math.random() - 0.5);
+        const count = Math.min(5, reachable.length);
+        state.treats = reachable.slice(0, count).map((p, i) => ({
+          x: p.x, y: p.y, z: p.z, bobPhase: i * 1.3
+        }));
+        state.treatsCollected = 0;
+        state.treatsTotal = count;
+        playSound('collect');
+        syncUIState();
+        showToast(`🐟 ¡Se escondieron ${count} pescaditos por tu diorama!`);
+      }
+
+      function autoOpenDoorNear(gx, gy, gz) {
+        const cz = Math.round(gz);
+        for (const z of [cz, cz - 1, cz + 1]) {
+          const id = getBlock(gx, gy, z);
+          if (id === 13) {
+            const m = getMeta(gx, gy, z) || { open: false, openAnim: 0, rot: 0 };
+            if (!m.open) {
+              m.open = true;
+              state.meta[metaKey(gx, gy, z)] = m;
+              playSound('door');
+            }
+          }
+        }
+      }
+
+      function updateAutoInteriorPeek(cat) {
+        if (!state.playMode || state.interiorPeek) return;
+        const indoors = hasRoofAbove(Math.round(cat.x), Math.round(cat.y), cat.z);
+        if (indoors && !state.autoInteriorPeek) {
+          state.autoInteriorPeek = true;
+          setLayerLimit(Math.max(4, Math.round(cat.z) + 3));
+        } else if (!indoors && state.autoInteriorPeek) {
+          state.autoInteriorPeek = false;
+          setLayerLimit(GRID_Z);
+        }
+      }
+
+      function updatePlayerCat(cat, dt) {
+        cat.colorIdx = state.catColorIndex;
+        cat.blinkTimer -= dt;
+        if (cat.blinkTimer < -0.14) cat.blinkTimer = 2.2 + Math.random() * 3.5;
+        if (cat.emoteTimer > 0) cat.emoteTimer -= dt;
+
+        // Decaimiento suave de salto manual
+        if (cat.hop > 0 && cat.state !== 'walk' && cat.state !== 'gotoBowl') {
+          cat.hop = Math.max(0, cat.hop - dt * 28);
+        }
+
+        // Movimiento directo con WASD / Flechas / Cruceta táctil
+        const inX = (state.playKeys.right ? 1 : 0) - (state.playKeys.left ? 1 : 0);
+        const inY = (state.playKeys.down ? 1 : 0) - (state.playKeys.up ? 1 : 0);
+
+        if (inX !== 0 || inY !== 0) {
+          cat.path = [];
+          state.walkMarker = null;
+          if (cat.state === 'sleep' || cat.state === 'sit' || cat.state === 'eat') cat.state = 'idle';
+
+          // Convertir dirección de pantalla (inX, inY) a coordenadas de vista isométrica y luego a mundo
+          const drx = inX + inY;
+          const dry = inY - inX;
+          let wx = drx, wy = dry;
+          if (state.rot === 1) { wx = -dry; wy = drx; }
+          else if (state.rot === 2) { wx = -drx; wy = -dry; }
+          else if (state.rot === 3) { wx = dry; wy = -drx; }
+
+          const len = Math.hypot(wx, wy) || 1;
+          const speed = state.tama.energy < 15 ? 2.0 : 3.1;
+          const stepX = (wx / len) * speed * dt;
+          const stepY = (wy / len) * speed * dt;
+          cat.dirX = wx / len;
+          cat.dirY = wy / len;
+
+          const tryMove = (nx, ny) => {
+            if (nx < -0.15 || nx > GRID_X - 0.85 || ny < -0.15 || ny > GRID_Y - 0.85) return false;
+            const rx = Math.max(0, Math.min(GRID_X - 1, Math.round(nx)));
+            const ry = Math.max(0, Math.min(GRID_Y - 1, Math.round(ny)));
+            autoOpenDoorNear(rx, ry, cat.z);
+            const nh = getStepHeightAt(rx, ry, cat.z, false);
+            if (nh >= 0) {
+              cat.x = nx;
+              cat.y = ny;
+              cat.tz = nh;
+              cat.z += (nh - cat.z) * Math.min(1, dt * 14);
+              return true;
+            }
+            return false;
+          };
+
+          const moved = tryMove(cat.x + stepX, cat.y + stepY)
+            || tryMove(cat.x + stepX, cat.y)
+            || tryMove(cat.x, cat.y + stepY);
+
+          if (moved) {
+            cat.hop = Math.max(cat.hop, Math.abs(Math.sin(state.time * 13)) * 4.5);
+            // Huellitas en la nieve al caminar
+            const below = getBlock(Math.round(cat.x), Math.round(cat.y), Math.max(0, Math.round(cat.z) - 1));
+            if ((below === 11 || state.snowing) && Math.random() < dt * 7) {
+              state.pawprints.push({ x: cat.x, y: cat.y, z: cat.z, dx: cat.dirX, dy: cat.dirY, age: 0, maxAge: 15 });
+              if (state.pawprints.length > 60) state.pawprints.shift();
+            }
+          }
+        } else if (cat.state === 'walk' || cat.state === 'gotoBowl') {
+          // Movimiento por clic/toque con BFS
+          const speed = state.tama.energy < 15 ? 2.0 : 3.0;
+          const dx = cat.tx - cat.x;
+          const dy = cat.ty - cat.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 0.07) {
+            cat.x = cat.tx; cat.y = cat.ty; cat.z = cat.tz;
+            cat.hop = 0;
+
+            const below = getBlock(Math.round(cat.x), Math.round(cat.y), Math.max(0, Math.round(cat.z) - 1));
+            if (below === 11 || state.snowing) {
+              state.pawprints.push({ x: cat.x, y: cat.y, z: cat.z, dx: cat.dirX, dy: cat.dirY, age: 0, maxAge: 15 });
+              if (state.pawprints.length > 60) state.pawprints.shift();
+            }
+
+            if (cat.path.length > 0) {
+              const [nx, ny, targetStepZ] = cat.path.shift();
+              autoOpenDoorNear(nx, ny, cat.z);
+              const nh = getStepHeightAt(nx, ny, cat.z, false);
+              if (nh >= 0) {
+                cat.dirX = nx - cat.x;
+                cat.dirY = ny - cat.y;
+                cat.tx = nx; cat.ty = ny; cat.tz = targetStepZ !== undefined ? targetStepZ : nh;
+              } else {
+                cat.path = [];
+                cat.state = 'idle';
+              }
+            } else {
+              if (cat.state === 'gotoBowl' && state.bowl && state.bowl.food > 0) {
+                cat.state = 'eat';
+                cat.timer = 0.35;
+              } else {
+                cat.state = 'idle';
+              }
+            }
+          } else {
+            const step = Math.min(dist, speed * dt);
+            cat.x += (dx / dist) * step;
+            cat.y += (dy / dist) * step;
+            cat.z += (cat.tz - cat.z) * Math.min(1, dt * 10);
+            cat.hop = Math.abs(Math.sin(state.time * 13)) * 4.5;
+          }
+        } else if (cat.state === 'eat') {
+          if (!state.bowl || state.bowl.food <= 0) {
+            cat.state = 'idle';
+          } else {
+            cat.timer -= dt;
+            if (cat.timer <= 0) {
+              cat.timer = 0.4;
+              state.bowl.food = Math.max(0, state.bowl.food - 15);
+              state.tama.hunger = Math.min(100, state.tama.hunger + 14);
+              state.tama.happiness = Math.min(100, state.tama.happiness + 4);
+              gainCareXp(5);
+              playSound('eat');
+              spawnParticle(cat.x, cat.y, cat.z + 0.6, Math.random() < 0.5 ? '❤' : '•', '#fb7185');
+              if (state.bowl.food <= 0) {
+                cat.emote = '❤';
+                cat.emoteTimer = 1.6;
+                cat.state = 'idle';
+              }
+            }
+          }
+        } else if (cat.state === 'sleep') {
+          if (Math.random() < dt * 0.9) {
+            spawnParticle(cat.x, cat.y, cat.z + 0.7, 'zZz', '#cbd5e1', 12, 1.4);
+          }
+        }
+
+        // Empujar ovillo de lana si pasás cerca
+        if (state.yarn && Math.hypot(state.yarn.x - cat.x, state.yarn.y - cat.y) < 0.75) {
+          state.yarn.vx = cat.dirX * 3.0 + (Math.random() - 0.5) * 0.5;
+          state.yarn.vy = cat.dirY * 3.0 + (Math.random() - 0.5) * 0.5;
+          state.tama.happiness = Math.min(100, state.tama.happiness + 5);
+          gainCareXp(3);
+          playSound('click');
+        }
+
+        // Recolectar pescaditos dorados
+        for (let i = state.treats.length - 1; i >= 0; i--) {
+          const tr = state.treats[i];
+          if (Math.hypot(tr.x - cat.x, tr.y - cat.y) < 0.75 && Math.abs(tr.z - cat.z) <= 1.2) {
+            state.treats.splice(i, 1);
+            state.treatsCollected++;
+            state.tama.hunger = Math.min(100, state.tama.hunger + 18);
+            state.tama.happiness = Math.min(100, state.tama.happiness + 15);
+            gainCareXp(12);
+            cat.emote = '🐟';
+            cat.emoteTimer = 1.3;
+            spawnParticle(tr.x, tr.y, tr.z + 0.8, '+1 🐟', '#f59e0b', 16, 1.1);
+            if (state.treats.length === 0) {
+              playSound('win');
+              for (let k = 0; k < 6; k++) {
+                spawnParticle(cat.x + (Math.random() - 0.5) * 0.8, cat.y + (Math.random() - 0.5) * 0.8, cat.z + 0.9, k % 2 ? '⭐' : '❤', k % 2 ? '#facc15' : '#fb7185', 18, 1.5);
+              }
+              showToast('🎉 ¡Encontraste todos los pescaditos!');
+            } else {
+              playSound('collect');
+            }
+            syncUIState();
+          }
+        }
+
+        updateAutoInteriorPeek(cat);
+        updateTamagotchi(cat, dt);
+      }
+
       function updateCats(dt) {
         state.cats.forEach((cat, idx) => {
           if (idx === 0 && !state.showCat) return;
           if (idx === 1 && !state.showCat2) return;
+
+          if (idx === 0 && state.playMode) {
+            updatePlayerCat(cat, dt);
+            return;
+          }
 
           cat.colorIdx = idx === 0 ? state.catColorIndex : state.cat2ColorIndex;
           cat.blinkTimer -= dt;
@@ -2317,7 +3179,7 @@
           if (cat.emoteTimer > 0) cat.emoteTimer -= dt;
 
           // Ajustar altura si el terreno debajo cambió
-          const groundH = getWalkHeightAt(Math.round(cat.x), Math.round(cat.y));
+          const groundH = getStepHeightAt(Math.round(cat.x), Math.round(cat.y), cat.z, false);
           if (groundH >= 0 && Math.abs(cat.z - groundH) > 0.05 && cat.state !== 'walk' && cat.state !== 'gotoBowl' && cat.state !== 'gotoBed') {
             cat.z += (groundH - cat.z) * Math.min(1, dt * 10);
           }
@@ -2348,12 +3210,13 @@
               }
 
               if (cat.path.length > 0) {
-                const [nx, ny] = cat.path.shift();
-                const nh = getWalkHeightAt(nx, ny);
-                if (nh >= 0 && Math.abs(nh - cat.z) <= 1) {
+                const [nx, ny, targetStepZ] = cat.path.shift();
+                autoOpenDoorNear(nx, ny, cat.z);
+                const nh = getStepHeightAt(nx, ny, cat.z, false);
+                if (nh >= 0) {
                   cat.dirX = nx - cat.x;
                   cat.dirY = ny - cat.y;
-                  cat.tx = nx; cat.ty = ny; cat.tz = nh;
+                  cat.tx = nx; cat.ty = ny; cat.tz = targetStepZ !== undefined ? targetStepZ : nh;
                 } else {
                   cat.path = [];
                   cat.state = 'idle';
@@ -2421,13 +3284,37 @@
           if (cat.timer <= 0) {
             // Si hay comida, ir a comer
             if (state.bowl && state.bowl.food > 0 && Math.random() < 0.75) {
-              const p = findPathBFS(Math.round(cat.x), Math.round(cat.y), state.bowl.x, state.bowl.y);
+              const p = findPathBFS(Math.round(cat.x), Math.round(cat.y), cat.z, state.bowl.x, state.bowl.y, state.bowl.z, true);
               if (p && p.length) { cat.path = p; cat.state = 'gotoBowl'; return; }
             }
-            // Si es de noche y hay camita, ir a dormir
-            if (state.bed && (state.nightMode || Math.random() < 0.25)) {
-              const p = findPathBFS(Math.round(cat.x), Math.round(cat.y), state.bed.x, state.bed.y);
+            // Si es de noche y hay camita, ir a dormir adentro
+            if (state.bed && (state.nightMode || Math.random() < 0.35)) {
+              const p = findPathBFS(Math.round(cat.x), Math.round(cat.y), cat.z, state.bed.x, state.bed.y, state.bed.z, true);
               if (p && p.length) { cat.path = p; cat.state = 'gotoBed'; return; }
+            }
+            // Ocasionalmente entrar a explorar una alfombra o el interior de la casa
+            if (Math.random() < 0.35) {
+              const indoorSpots = [];
+              for (let x = 0; x < GRID_X; x++) {
+                for (let y = 0; y < GRID_Y; y++) {
+                  if (getBlock(x, y, 1) === 19 || hasRoofAbove(x, y, 1)) {
+                    if (canStandAt(x, y, 1, true)) indoorSpots.push([x, y]);
+                  }
+                }
+              }
+              if (indoorSpots.length) {
+                const [ix, iy] = indoorSpots[Math.floor(Math.random() * indoorSpots.length)];
+                const p = findPathBFS(Math.round(cat.x), Math.round(cat.y), cat.z, ix, iy, 1, true);
+                if (p && p.length) {
+                  cat.path = p;
+                  const [nx, ny, nz] = cat.path.shift();
+                  autoOpenDoorNear(nx, ny, cat.z);
+                  cat.dirX = nx - cat.x; cat.dirY = ny - cat.y;
+                  cat.tx = nx; cat.ty = ny; cat.tz = nz;
+                  cat.state = 'walk';
+                  return;
+                }
+              }
             }
             // Dormir espontáneamente de noche
             if (state.nightMode && Math.random() < 0.35) {
@@ -2435,13 +3322,14 @@
               cat.timer = 5 + Math.random() * 4;
               return;
             }
-            // Caminar a una celda vecina o perseguir al otro gatito
+            // Caminar a una celda vecina (abriendo puertas si pasa por una)
             const cx = Math.round(cat.x), cy = Math.round(cat.y);
             const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort(() => Math.random() - 0.5);
             for (const [dx, dy] of dirs) {
               const nx = cx + dx, ny = cy + dy;
-              const nh = getWalkHeightAt(nx, ny);
-              if (nh >= 0 && Math.abs(nh - cat.z) <= 1) {
+              const nh = getStepHeightAt(nx, ny, cat.z, true);
+              if (nh >= 0) {
+                autoOpenDoorNear(nx, ny, cat.z);
                 cat.dirX = dx; cat.dirY = dy;
                 cat.tx = nx; cat.ty = ny; cat.tz = nh;
                 cat.state = 'walk';
@@ -2690,8 +3578,17 @@
           if (idx === 1 && !state.showCat2) return;
           if (cat.z >= maxLayer) return;
           const [rx, ry] = toViewCoords(cat.x, cat.y);
-          items.push({ depth: (rx + ry) * 100 + cat.z * 3 + 1.2, type: 'cat', data: cat });
+          items.push({ depth: (rx + ry) * 100 + cat.z * 3 + 1.2, type: 'cat', data: cat, isPlayer: state.playMode && idx === 0 });
         });
+
+        // Pescaditos dorados coleccionables en Modo Jugar
+        if (state.playMode && state.treats.length) {
+          state.treats.forEach(tr => {
+            if (tr.z >= maxLayer) return;
+            const [rx, ry] = toViewCoords(tr.x, tr.y);
+            items.push({ depth: (rx + ry) * 100 + tr.z * 3 + 1.0, type: 'treat', data: tr });
+          });
+        }
 
         items.sort((a, b) => a.depth - b.depth);
 
@@ -2711,13 +3608,55 @@
             drawBed(c, it.data, m, isNight);
           } else if (it.type === 'yarn') {
             drawYarn(c, it.data, m, isNight);
+          } else if (it.type === 'treat') {
+            const tr = it.data;
+            const p = isoProjectFloat(tr.x, tr.y, tr.z, m);
+            const bob = Math.sin(state.time * 4 + tr.bobPhase) * 3.5 * m.z;
+            const cy = p.y + m.tileH * 0.45 - 10 * m.z + bob;
+            c.save();
+            const g = c.createRadialGradient(p.x, cy, 1, p.x, cy, 14 * m.z);
+            g.addColorStop(0, 'rgba(250, 204, 21, 0.72)');
+            g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+            c.fillStyle = g;
+            c.beginPath(); c.arc(p.x, cy, 14 * m.z, 0, Math.PI * 2); c.fill();
+            c.font = `${Math.round(16 * m.z)}px Inter, sans-serif`;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText('🐟', p.x, cy);
+            c.restore();
           } else if (it.type === 'cat') {
+            if (it.isPlayer) {
+              const p = isoProjectFloat(it.data.x, it.data.y, it.data.z, m);
+              const pulse = 1 + Math.sin(state.time * 4.5) * 0.08;
+              c.save();
+              c.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+              c.lineWidth = 2.2 * m.z;
+              c.beginPath();
+              c.ellipse(p.x, p.y + m.tileH * 0.5, 13 * m.z * pulse, 7 * m.z * pulse, 0, 0, Math.PI * 2);
+              c.stroke();
+              c.restore();
+            }
             drawCat(c, it.data, m, isNight, opts.recordHitboxes);
           }
         }
 
-        // Vista previa de colocación / borrado (solo en modo interactivo)
-        if (opts.showEditorHelpers && state.hover) {
+        // Indicador de destino al tocar el suelo en Modo Jugar
+        if (state.playMode && state.walkMarker) {
+          const wm = state.walkMarker;
+          const p = isoProjectFloat(wm.x, wm.y, wm.z, m);
+          const a = Math.max(0, 1 - wm.age / 0.75);
+          const rad = (7 + wm.age * 14) * m.z;
+          c.save();
+          c.strokeStyle = `rgba(16, 185, 129, ${(a * 0.9).toFixed(2)})`;
+          c.lineWidth = 2 * m.z;
+          c.beginPath();
+          c.ellipse(p.x, p.y + m.tileH * 0.5, rad, rad * 0.52, 0, 0, Math.PI * 2);
+          c.stroke();
+          c.restore();
+        }
+
+        // Vista previa de colocación / borrado (solo en modo construir interactivo)
+        if (opts.showEditorHelpers && !state.playMode && state.hover) {
           const h = state.hover;
           if (state.tool === 'erase' && h.hit) {
             const polys = getCubePolygons(h.hit.x, h.hit.y, h.hit.z, m);
@@ -2886,6 +3825,11 @@
                 cat.hop = 9;
                 cat.emote = '❤';
                 cat.emoteTimer = 1.6;
+                if (state.playMode && i === 0) {
+                  state.tama.happiness = Math.min(100, state.tama.happiness + 12);
+                  gainCareXp(8);
+                  syncTamagotchiUI();
+                }
                 spawnParticle(cat.x, cat.y, cat.z + 0.9, '❤', '#fb7185');
                 spawnParticle(cat.x + 0.2, cat.y - 0.2, cat.z + 1.0, '❤', '#f472b6');
                 return;
@@ -2896,6 +3840,73 @@
 
         const pick = state.hover;
         if (!pick) return;
+
+        // En Modo Jugar: nunca construye ni rompe bloques; interactúa y camina al lugar tocado
+        if (state.playMode) {
+          if (isRightClick) return;
+
+          // Abrir/cerrar puerta al tocarla
+          if (pick.hit && getBlock(pick.hit.x, pick.hit.y, pick.hit.z) === 13) {
+            const meta = getMeta(pick.hit.x, pick.hit.y, pick.hit.z) || { open: false, openAnim: 0, rot: 0 };
+            meta.open = !meta.open;
+            state.meta[metaKey(pick.hit.x, pick.hit.y, pick.hit.z)] = meta;
+            playSound('door');
+            return;
+          }
+
+          // Empujar ovillo de lana
+          if (state.yarn && pick.place && Math.hypot(state.yarn.x - pick.place.x, state.yarn.y - pick.place.y) < 0.95) {
+            state.yarn.vx = (Math.random() - 0.5) * 4.5;
+            state.yarn.vy = (Math.random() - 0.5) * 4.5;
+            playSound('click');
+            return;
+          }
+
+          // Caminar hacia el platito (y rellenarlo si estaba vacío)
+          if (state.bowl && pick.place && state.bowl.x === pick.place.x && state.bowl.y === pick.place.y) {
+            if (state.bowl.food <= 0) {
+              state.bowl.food = 100;
+              showToast('🥣 ¡Platito rellenado!');
+            }
+            const cat = state.cats[0];
+            const path = findPathBFS(Math.round(cat.x), Math.round(cat.y), cat.z, state.bowl.x, state.bowl.y, state.bowl.z, true);
+            if (path) {
+              cat.path = path;
+              cat.state = 'gotoBowl';
+              state.walkMarker = { x: state.bowl.x, y: state.bowl.y, z: state.bowl.z, age: 0 };
+              playSound('click');
+            }
+            return;
+          }
+
+          // Caminar a cualquier celda caminable clickeada/tocada (incluyendo el interior si tocás el techo)
+          const target = pick.place || pick.hit;
+          if (target) {
+            const cat = state.cats[0];
+            const sx = Math.round(cat.x), sy = Math.round(cat.y);
+            const tx = target.x, ty = target.y;
+            let path = findPathBFS(sx, sy, cat.z, tx, ty, target.z, true);
+            if (!path) {
+              path = findPathBFS(sx, sy, cat.z, tx, ty, null, true);
+            }
+            if (path && path.length > 0) {
+              cat.path = path;
+              const [nx, ny, targetStepZ] = cat.path.shift();
+              autoOpenDoorNear(nx, ny, cat.z);
+              cat.dirX = nx - cat.x;
+              cat.dirY = ny - cat.y;
+              cat.tx = nx; cat.ty = ny; cat.tz = targetStepZ;
+              cat.state = 'walk';
+              const destZ = path.length > 0 ? path[path.length - 1][2] : targetStepZ;
+              state.walkMarker = { x: tx, y: ty, z: destZ, age: 0 };
+              playSound('click');
+            } else if (sx !== tx || sy !== ty) {
+              cat.emote = '?';
+              cat.emoteTimer = 1.2;
+            }
+          }
+          return;
+        }
 
         // Clic derecho o herramienta Borrar
         if (isRightClick || state.tool === 'erase') {
@@ -2998,6 +4009,11 @@
       function updateSimulation(dt) {
         state.time += dt;
 
+        if (state.walkMarker) {
+          state.walkMarker.age += dt;
+          if (state.walkMarker.age >= 0.75) state.walkMarker = null;
+        }
+
         // Animar puertas
         for (const k in state.meta) {
           const m = state.meta[k];
@@ -3028,8 +4044,8 @@
           if (Math.abs(yObj.vx) > 0.02 || Math.abs(yObj.vy) > 0.02) {
             const nx = yObj.x + yObj.vx * dt;
             const ny = yObj.y + yObj.vy * dt;
-            const nh = getWalkHeightAt(Math.round(nx), Math.round(ny));
-            if (nh >= 0 && Math.abs(nh - yObj.z) <= 1) {
+            const nh = getStepHeightAt(Math.round(nx), Math.round(ny), yObj.z, false);
+            if (nh >= 0) {
               yObj.x = nx; yObj.y = ny; yObj.z = nh;
               yObj.roll += Math.hypot(yObj.vx, yObj.vy) * dt * 3;
             } else {
@@ -3137,7 +4153,8 @@
           catColorIndex: state.catColorIndex,
           bowl: state.bowl,
           bed: state.bed,
-          yarn: state.yarn
+          yarn: state.yarn,
+          tama: { ...state.tama }
         };
       }
 
@@ -3161,9 +4178,21 @@
         state.bowl = data.bowl || null;
         state.bed = data.bed || null;
         state.yarn = data.yarn || null;
+        if (data.tama) {
+          state.tama = {
+            hunger: data.tama.hunger ?? 84,
+            happiness: data.tama.happiness ?? 86,
+            energy: data.tama.energy ?? 90,
+            hygiene: data.tama.hygiene ?? 92,
+            xp: data.tama.xp ?? 0,
+            level: data.tama.level ?? 1,
+            alertCooldown: 0
+          };
+        }
         state.pawprints = [];
         state.lightDirty = true;
         placeCatsSafely();
+        syncTamagotchiUI();
         syncUIState();
         return true;
       }
@@ -3436,12 +4465,35 @@
       function syncUIState() {
         document.body.classList.toggle('night-mode', state.nightMode);
         document.body.classList.toggle('zen-mode', state.zenMode);
+        document.body.classList.toggle('play-mode', state.playMode);
         updateThemeColor();
         updateFullscreenUI();
         const setClass = (id, cls, cond) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle(cls, !!cond);
         };
+
+        const btnPlay = document.getElementById('btnPlayMode');
+        if (btnPlay) {
+          btnPlay.classList.toggle('play-active', state.playMode);
+          btnPlay.innerHTML = state.playMode
+            ? '🧱 <span class="btn-label-hide">Construir</span>'
+            : '🎮 <span class="btn-label-hide">Jugar</span>';
+          btnPlay.title = state.playMode
+            ? 'Volver a Modo Construir (Tecla G)'
+            : 'Jugar en tu casa sin construir (Tecla G)';
+        }
+
+        setClass('btnPlayInterior', 'active', state.interiorPeek);
+        const treatBadge = document.getElementById('treatBadge');
+        if (treatBadge) {
+          if (state.playMode && state.treatsTotal > 0) {
+            treatBadge.style.display = 'inline-flex';
+            treatBadge.textContent = `🐟 ${state.treatsCollected}/${state.treatsTotal}`;
+          } else {
+            treatBadge.style.display = 'none';
+          }
+        }
 
         setClass('btnErase', 'danger-active', state.tool === 'erase');
         setClass('btnFill', 'active', state.tool === 'fill');
@@ -3520,6 +4572,36 @@
         });
 
         on('btnErase', 'click', () => toggleTool('erase'));
+        on('btnPlayMode', 'click', () => togglePlayMode());
+        on('btnPlayFeed', 'click', feedPlayerCat);
+        on('btnPlayToy', 'click', playWithYarnCat);
+        on('btnPlayGroom', 'click', groomPlayerCat);
+        on('btnPlayMeow', 'click', playerCatMeow);
+        on('btnDpadMeow', 'click', playerCatMeow);
+        on('btnPlayJump', 'click', playerCatJump);
+        on('btnPlayRest', 'click', playerCatRest);
+        on('btnPlayInterior', 'click', toggleInteriorPeek);
+        on('btnPlayTreats', 'click', spawnFishTreats);
+
+        // Eventos táctiles y de mouse para la cruceta de Modo Jugar
+        document.querySelectorAll('#playDpad [data-dir]').forEach(btn => {
+          const dir = btn.dataset.dir;
+          const press = e => {
+            e.preventDefault();
+            state.playKeys[dir] = true;
+            btn.classList.add('pressed');
+          };
+          const release = e => {
+            e.preventDefault();
+            state.playKeys[dir] = false;
+            btn.classList.remove('pressed');
+          };
+          btn.addEventListener('pointerdown', press);
+          btn.addEventListener('pointerup', release);
+          btn.addEventListener('pointerleave', release);
+          btn.addEventListener('pointercancel', release);
+        });
+
         on('btnRotateBlock', 'click', rotateSelectedBlock);
         on('btnFullscreen', 'click', toggleFullscreen);
         on('btnZen', 'click', () => toggleZenMode());
@@ -3777,6 +4859,17 @@
           return;
         }
         const k = e.key.toLowerCase();
+        if (k === 'g') { togglePlayMode(); return; }
+
+        if (state.playMode) {
+          if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); state.playKeys.up = true; return; }
+          if (e.key === 'ArrowDown' || k === 's') { e.preventDefault(); state.playKeys.down = true; return; }
+          if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); state.playKeys.left = true; return; }
+          if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); state.playKeys.right = true; return; }
+          if (e.code === 'Space') { e.preventDefault(); playerCatJump(); return; }
+          if (k === 'x') { playerCatMeow(); return; }
+        }
+
         if (e.code === 'Space') { state.keys.space = true; return; }
         if ((e.ctrlKey || e.metaKey) && k === 'z') {
           e.preventDefault();
@@ -3823,14 +4916,19 @@
         else if (e.key === ']' || e.key === 'PageUp') setLayerLimit(state.maxVisibleLayer + 1);
         else if (e.key === '+' || e.key === '=') state.zoom = Math.min(2.1, state.zoom * 1.12);
         else if (e.key === '-') state.zoom = Math.max(0.55, state.zoom / 1.12);
-        else {
+        else if (!state.playMode) {
           const found = BLOCKS.find(b => b.key.toLowerCase() === k);
           if (found) selectBlock(found.id);
         }
       });
 
       window.addEventListener('keyup', e => {
+        const k = e.key.toLowerCase();
         if (e.code === 'Space') state.keys.space = false;
+        if (e.key === 'ArrowUp' || k === 'w') state.playKeys.up = false;
+        if (e.key === 'ArrowDown' || k === 's') state.playKeys.down = false;
+        if (e.key === 'ArrowLeft' || k === 'a') state.playKeys.left = false;
+        if (e.key === 'ArrowRight' || k === 'd') state.playKeys.right = false;
       });
 
       // =========================================================================
