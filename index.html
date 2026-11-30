@@ -1,0 +1,3891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mini Constructor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#58a6e8" id="themeColorMeta" />
+  <title>Mini Constructor 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.84);
+      --glass-bg-strong: rgba(255, 255, 255, 0.95);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-dark: #2563eb;
+      --danger: #ef4444;
+      --sym: #8b5cf6;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    body.night-mode {
+      --glass-bg: rgba(15, 23, 42, 0.82);
+      --glass-bg-strong: rgba(15, 23, 42, 0.95);
+      --glass-border: rgba(148, 163, 184, 0.28);
+      --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: #87ceeb;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* Barra superior limpia en una sola fila con menús desplegables */
+    .top-bar {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: var(--radius-lg);
+      z-index: 25;
+      max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(148, 163, 184, 0.35);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .tpl-select {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    body.night-mode .tpl-select option {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(148, 163, 184, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn.icon-only {
+      width: 32px;
+      padding: 0;
+    }
+
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn.danger-active {
+      background: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+    }
+
+    .btn.sym-active {
+      background: var(--sym);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+    }
+
+    .menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .popover-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-4px);
+      min-width: 185px;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 40;
+    }
+
+    .popover-menu.open {
+      display: flex;
+      animation: popIn 0.14s ease forwards;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    }
+
+    .popover-menu .btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0 10px;
+      height: 32px;
+      font-size: 12px;
+    }
+
+    .popover-sep {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.28);
+      margin: 2px 0;
+    }
+
+    /* Modo Zen */
+    body.zen-mode .top-bar,
+    body.zen-mode .bottom-dock,
+    body.zen-mode .cam-controls,
+    body.zen-mode .layer-slicer,
+    body.zen-mode .hint-pill {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+    body.zen-mode .top-bar { transform: translate(-50%, -14px); }
+    body.zen-mode .bottom-dock { transform: translate(-50%, 14px); }
+
+    .zen-exit-btn {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      right: calc(12px + env(safe-area-inset-right));
+      z-index: 35;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.14s ease;
+    }
+    .zen-exit-btn:hover { transform: translateY(-1px); }
+    body.zen-mode .zen-exit-btn { display: inline-flex; }
+
+    /* Cortador de capas vertical */
+    .layer-slicer {
+      position: fixed;
+      right: calc(14px + env(safe-area-inset-right));
+      top: calc(72px + env(safe-area-inset-top));
+      width: 66px;
+      padding: 8px 6px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      z-index: 20;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .slicer-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .slicer-val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .slicer-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #ffffff;
+      display: none;
+    }
+    .slicer-badge.active { display: inline-block; }
+
+    .slicer-slider-wrap {
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slicer-slider {
+      width: 106px;
+      transform: rotate(-90deg);
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slicer-mini-btn {
+      width: 28px;
+      height: 24px;
+      border-radius: 7px;
+      border: none;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .slicer-mini-btn:hover { background: rgba(148, 163, 184, 0.32); }
+
+    .slicer-reset {
+      width: 100%;
+      height: 22px;
+      border-radius: 7px;
+      border: none;
+      background: rgba(59, 130, 246, 0.16);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .slicer-reset:hover { background: var(--accent); color: #ffffff; }
+
+    /* Controles de cámara */
+    .cam-controls {
+      position: fixed;
+      right: calc(14px + env(safe-area-inset-right));
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      z-index: 20;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Ayuda rápida */
+    .hint-pill {
+      position: fixed;
+      left: calc(14px + env(safe-area-inset-left));
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      z-index: 18;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .hint-pill strong { color: var(--text-main); }
+
+    /* Paleta inferior de bloques y muebles */
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: var(--radius-lg);
+      z-index: 20;
+      max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .palette-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-right: 6px;
+      border-right: 1px solid rgba(148, 163, 184, 0.32);
+      flex-shrink: 0;
+    }
+
+    .pal-tab {
+      height: 17px;
+      padding: 0 7px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .pal-tab:hover { background: rgba(148, 163, 184, 0.28); color: var(--text-main); }
+    .pal-tab.active { background: var(--accent); color: #ffffff; }
+
+    .palette-scroll {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: calc(100vw - 110px);
+    }
+    .palette-scroll::-webkit-scrollbar { display: none; }
+
+    .block-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .block-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .block-btn.selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.16);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(59, 130, 246, 0.24);
+    }
+
+    .block-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 2px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .block-name {
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .block-key {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    /* Tooltip de entidades */
+    .entity-tooltip {
+      position: fixed;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 30;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Flash de cámara */
+    .camera-flash {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.28s ease-out;
+    }
+    .camera-flash.flash { opacity: 0.85; transition: none; }
+
+    /* Notificaciones Toast */
+    .toast-container {
+      position: fixed;
+      top: calc(62px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 55;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      animation: toastIn 0.2s ease forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Modales (Partidas y Foto PNG) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+      padding: 18px;
+      color: var(--text-main);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 18px;
+    }
+
+    .save-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .save-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+    .save-input:focus { border-color: var(--accent); }
+
+    .saves-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .save-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .save-thumb {
+      width: 84px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+    .save-info { flex: 1; min-width: 0; }
+    .save-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .save-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .save-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .modal-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background-image:
+        linear-gradient(45deg, rgba(148, 163, 184, 0.2) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, 0.2) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.2) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.2) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .photo-opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .photo-opts label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .hint-pill { display: none; }
+      .cam-controls { bottom: calc(78px + env(safe-area-inset-bottom)); right: calc(8px + env(safe-area-inset-right)); }
+      .layer-slicer { right: calc(8px + env(safe-area-inset-right)); top: calc(64px + env(safe-area-inset-top)); width: 58px; padding: 6px 5px; }
+      .slicer-slider-wrap { height: 86px; }
+      .slicer-slider { width: 82px; }
+      .brand span { display: none; }
+      .btn-label-hide { display: none; }
+    }
+
+    /* Adaptación específica para iPhone 13 (390px vertical) y celulares Android */
+    @media (max-width: 640px) {
+      .top-bar {
+        top: calc(6px + env(safe-area-inset-top));
+        padding: 5px 7px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .top-bar::-webkit-scrollbar { display: none; }
+      .top-row { gap: 3px; }
+      .brand { display: none; }
+      .btn { height: 34px; padding: 0 8px; font-size: 12px; }
+      .btn.icon-only { width: 34px; }
+      .tpl-select { height: 34px; font-size: 11.5px; max-width: 94px; }
+      .popover-menu {
+        position: fixed;
+        top: calc(54px + env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 210px;
+      }
+      .bottom-dock {
+        bottom: calc(6px + env(safe-area-inset-bottom));
+        padding: 5px 6px;
+        gap: 5px;
+      }
+      .block-btn { width: 48px; height: 48px; border-radius: 10px; }
+      .block-swatch { width: 21px; height: 21px; }
+      .block-name { font-size: 9px; }
+      .block-key { display: none; }
+      .layer-slicer {
+        top: calc(56px + env(safe-area-inset-top));
+        width: 52px;
+        padding: 5px 4px;
+        gap: 4px;
+      }
+      .slicer-title { font-size: 9px; }
+      .slicer-val { font-size: 11.5px; }
+      .slicer-slider-wrap { height: 74px; }
+      .slicer-slider { width: 70px; }
+      .cam-controls {
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        gap: 4px;
+        padding: 5px;
+      }
+      .cam-controls .btn.icon-only { width: 32px; height: 32px; }
+      .photo-opts { grid-template-columns: 1fr; }
+    }
+
+    /* Adaptación para modo horizontal en iPhone 13 (844x390) y Android */
+    @media (max-height: 460px) {
+      .top-bar { top: calc(4px + env(safe-area-inset-top)); padding: 4px 8px; }
+      .bottom-dock { bottom: calc(4px + env(safe-area-inset-bottom)); padding: 4px 6px; }
+      .block-btn { width: 44px; height: 44px; }
+      .block-key { display: none; }
+      .layer-slicer {
+        top: calc(50px + env(safe-area-inset-top));
+        width: 52px;
+        padding: 4px;
+        gap: 3px;
+      }
+      .slicer-slider-wrap { height: 64px; }
+      .slicer-slider { width: 60px; }
+      .cam-controls {
+        left: calc(10px + env(safe-area-inset-left));
+        right: auto;
+        bottom: calc(60px + env(safe-area-inset-bottom));
+        flex-direction: row;
+        padding: 4px;
+      }
+      .cam-controls .btn.icon-only { width: 30px; height: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div class="camera-flash" id="cameraFlash"></div>
+  <div class="entity-tooltip" id="entityTooltip"></div>
+  <button class="zen-exit-btn" id="btnExitZen" title="Salir de Modo Zen (Z o Esc)">👁️ Salir de Zen</button>
+
+  <!-- Barra superior limpia en una sola fila con menús desplegables -->
+  <header class="top-bar glass" id="topBar">
+    <div class="top-row">
+      <div class="brand" title="Mini Constructor 3D">
+        🧱 <span>Mini Constructor</span>
+      </div>
+      <div class="divider"></div>
+      <select id="templateSelect" class="tpl-select" title="Elegir plantilla">
+        <option value="blanco">⬜ En blanco</option>
+        <option value="casita" selected>🏠 Casita</option>
+        <option value="cabana">❄️ Cabaña</option>
+        <option value="isla">🏝️ Isla</option>
+      </select>
+      <div class="divider"></div>
+      <button class="btn" id="btnErase" title="Herramienta Borrar (o clic derecho)">🧹 <span class="btn-label-hide">Borrar</span></button>
+      <button class="btn" id="btnRotateBlock" title="Rotar bloque antes de colocar (Tecla R)">🔄 <span class="btn-label-hide">Rotar</span></button>
+
+      <!-- Menú desplegable: Herramientas -->
+      <div class="menu-wrap">
+        <button class="btn" id="btnMenuTools" data-menu="menuTools" title="Herramientas de construcción">🛠️ <span class="btn-label-hide">Herram.</span> ▾</button>
+        <div class="popover-menu" id="menuTools">
+          <button class="btn" id="btnFill" title="Balde de relleno 2D (Tecla B)">🪣 Balde de relleno (B)</button>
+          <button class="btn" id="btnEyedropper" title="Copiar bloque clickeado (Tecla I)">💉 Cuentagotas (I)</button>
+          <button class="btn" id="btnSymmetry" title="Modo Simetría espejo (Tecla M)">🪞 Simetría espejo (M)</button>
+          <div class="popover-sep"></div>
+          <button class="btn" id="btnBlank" title="Empezar tablero vacío">✨ Tablero en blanco</button>
+        </div>
+      </div>
+
+      <!-- Menú desplegable: Clima -->
+      <div class="menu-wrap">
+        <button class="btn" id="btnMenuWeather" data-menu="menuWeather" title="Horario y clima">🌤️ <span class="btn-label-hide">Clima</span> ▾</button>
+        <div class="popover-menu" id="menuWeather">
+          <button class="btn" id="btnNight" title="Cambiar Día / Noche">🌙 Modo Noche</button>
+          <button class="btn" id="btnSnow" title="Activar o desactivar nieve">❄️ Nevar</button>
+        </div>
+      </div>
+
+      <!-- Menú desplegable: Mascotas y juguetes -->
+      <div class="menu-wrap">
+        <button class="btn" id="btnMenuPets" data-menu="menuPets" title="Gatitos y objetos interactivos">🐱 <span class="btn-label-hide">Mascotas</span> ▾</button>
+        <div class="popover-menu" id="menuPets">
+          <button class="btn active" id="btnCatToggle" title="Mostrar u ocultar gatito principal">🐱 Gatito principal</button>
+          <button class="btn" id="btnCatColor" title="Cambiar color del gatito">🎨 Color: Naranja</button>
+          <button class="btn" id="btnCat2Toggle" title="Agregar o quitar segundo gatito compañero">🐱+ Gatito amigo</button>
+          <div class="popover-sep"></div>
+          <button class="btn" id="btnBowl" title="Colocar platito de comida (Tecla P)">🥣 Platito de comida (P)</button>
+          <button class="btn" id="btnBed" title="Colocar camita para gatitos (Tecla C)">🛏️ Camita acogedora (C)</button>
+          <button class="btn" id="btnYarn" title="Colocar ovillo de lana (Tecla O)">🧶 Ovillo de lana (O)</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <button class="btn icon-only" id="btnUndo" title="Deshacer (Ctrl+Z)">↩️</button>
+      <button class="btn icon-only" id="btnRedo" title="Rehacer (Ctrl+Y / Ctrl+Shift+Z)">↪️</button>
+      <div class="divider"></div>
+      <button class="btn" id="btnSaves" title="Guardar y cargar partidas (Ctrl+S)">💾 <span class="btn-label-hide">Partidas</span></button>
+      <button class="btn" id="btnPhoto" title="Sacar foto PNG limpia (Tecla F)">📷 <span class="btn-label-hide">Foto</span></button>
+      <button class="btn icon-only" id="btnFullscreen" title="Pantalla completa (Android / Escritorio)">⛶</button>
+      <button class="btn icon-only" id="btnZen" title="Modo Zen: ocultar interfaz (Tecla Z)">👁️</button>
+      <button class="btn icon-only" id="btnSound" title="Activar o silenciar sonido">🔊</button>
+    </div>
+  </header>
+
+  <!-- Cortador de capas vertical -->
+  <aside class="layer-slicer glass" aria-label="Cortador de capas por altura">
+    <div class="slicer-title">✂️ Capas</div>
+    <div class="slicer-val" id="slicerVal">12/12</div>
+    <span class="slicer-badge" id="slicerBadge">Corte</span>
+    <button class="slicer-mini-btn" id="btnLayerUp" title="Subir capa (])">＋</button>
+    <div class="slicer-slider-wrap">
+      <input type="range" id="layerSlider" class="slicer-slider" min="1" max="12" value="12" />
+    </div>
+    <button class="slicer-mini-btn" id="btnLayerDown" title="Bajar capa ([)">－</button>
+    <button class="slicer-reset" id="btnLayerAll" title="Mostrar todas las capas">Ver todo</button>
+  </aside>
+
+  <!-- Controles de cámara -->
+  <div class="cam-controls glass">
+    <button class="btn icon-only" id="btnRotL" title="Rotar cámara izquierda (Q)">↺</button>
+    <button class="btn icon-only" id="btnRotR" title="Rotar cámara derecha (E)">↻</button>
+    <button class="btn icon-only" id="btnZoomIn" title="Acercar (+)">＋</button>
+    <button class="btn icon-only" id="btnZoomOut" title="Alejar (-)">－</button>
+    <button class="btn icon-only" id="btnCenterCam" title="Centrar cámara">🎯</button>
+  </div>
+
+  <!-- Ayuda rápida -->
+  <div class="hint-pill glass">
+    <strong>Izq:</strong> construir / puerta · <strong>Der:</strong> borrar · <strong>R:</strong> rotar bloque<br />
+    <strong>Q/E:</strong> girar cámara · <strong>[ / ]:</strong> cortar capas · <strong>Z:</strong> modo Zen<br />
+    <strong>B:</strong> balde · <strong>I:</strong> copiar · <strong>M:</strong> simetría · <strong>F:</strong> foto
+  </div>
+
+  <!-- Paleta inferior de bloques y muebles -->
+  <nav class="bottom-dock glass" aria-label="Paleta de bloques y muebles">
+    <div class="palette-tabs">
+      <button class="pal-tab active" data-cat="all" title="Ver todos">Todos</button>
+      <button class="pal-tab" data-cat="build" title="Bloques de construcción">Bloques</button>
+      <button class="pal-tab" data-cat="furniture" title="Muebles e interiores">Muebles</button>
+    </div>
+    <div class="palette-scroll" id="blockPalette"></div>
+  </nav>
+
+  <!-- Notificaciones -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Modal de Partidas Guardadas -->
+  <div class="modal-backdrop" id="savesModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>💾 Guardar y Cargar Partidas</h2>
+        <button class="btn icon-only" id="btnCloseSaves">✕</button>
+      </div>
+      <div class="save-form">
+        <input type="text" id="saveNameInput" class="save-input" placeholder="Nombre de tu construcción..." maxlength="40" />
+        <button class="btn active" id="btnCreateSave">Guardar nueva</button>
+      </div>
+      <div class="saves-list" id="savesList"></div>
+      <div class="modal-footer-row">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" id="btnExportJson">⬇️ Exportar .json</button>
+          <button class="btn" id="btnImportJson">⬆️ Importar .json</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none" />
+        </div>
+        <span style="font-size:11px;color:var(--text-muted);" id="saveStatusInfo">Atajo rápido: Ctrl + S</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Foto PNG -->
+  <div class="modal-backdrop" id="photoModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📷 Foto del Diorama (PNG)</h2>
+        <button class="btn icon-only" id="btnClosePhoto">✕</button>
+      </div>
+      <div class="photo-preview-box">
+        <img id="photoPreviewImg" alt="Vista previa del diorama" />
+      </div>
+      <div class="photo-opts">
+        <label><input type="radio" name="photoBg" value="sky" checked /> Con cielo y paisaje</label>
+        <label><input type="radio" name="photoBg" value="transparent" /> Fondo transparente (PNG)</label>
+        <label><input type="checkbox" id="optPhotoGrid" checked /> Mostrar base de grilla</label>
+        <label><input type="checkbox" id="optPhotoSnow" checked /> Incluir nieve cayendo</label>
+        <label><input type="checkbox" id="optPhotoSlice" checked /> Aplicar corte de capas</label>
+        <label><input type="checkbox" id="optPhotoSign" checked /> Firma discreta</label>
+      </div>
+      <div class="modal-footer-row">
+        <button class="btn" id="btnCopyPhoto">📋 Copiar imagen</button>
+        <button class="btn active" id="btnDownloadPhoto">⬇️ Descargar PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTES Y DEFINICIÓN DE BLOQUES Y MUEBLES (21 ELEMENTOS)
+      // =========================================================================
+      const GRID_X = 14;
+      const GRID_Y = 14;
+      const GRID_Z = 12;
+      const STORAGE_KEY = 'mini_constructor_saves_v4';
+
+      const BLOCKS = [
+        { id: 1,  key: '1', cat: 'build', name: 'Pasto',    top: '#63be5e', left: '#8d5d32', right: '#704723', grassEdge: '#4ca649', swatch: '#63be5e' },
+        { id: 2,  key: '2', cat: 'build', name: 'Tierra',   top: '#9e683b', left: '#84542d', right: '#6b4222', swatch: '#9e683b' },
+        { id: 3,  key: '3', cat: 'build', name: 'Piedra',   top: '#9ca8b8', left: '#7b899b', right: '#616e7e', stone: true, swatch: '#9ca8b8' },
+        { id: 4,  key: '4', cat: 'build', name: 'Madera',   top: '#c79258', left: '#a87642', right: '#895e32', wood: true, swatch: '#c79258' },
+        { id: 5,  key: '5', cat: 'build', name: 'Ladrillo', top: '#cc5d43', left: '#b04a33', right: '#8f3926', brick: true, swatch: '#cc5d43' },
+        { id: 6,  key: '6', cat: 'build', name: 'Techo',    top: '#dc4c4c', left: '#ba3838', right: '#962828', swatch: '#dc4c4c' },
+        { id: 7,  key: '7', cat: 'build', name: 'Vidrio',   top: 'rgba(186,230,253,0.62)', left: 'rgba(125,211,252,0.52)', right: 'rgba(56,189,248,0.46)', transparent: true, glass: true, swatch: '#bae6fd' },
+        { id: 8,  key: '8', cat: 'build', name: 'Agua',     top: 'rgba(56,189,248,0.82)', left: 'rgba(14,165,233,0.78)', right: 'rgba(2,132,199,0.75)', water: true, transparent: true, swatch: '#38bdf8' },
+        { id: 9,  key: '9', cat: 'build', name: 'Hojas',    top: '#3fa760', left: '#2f894b', right: '#236c39', leaves: true, swatch: '#3fa760' },
+        { id: 10, key: '0', cat: 'build', name: 'Farol',    top: '#fde047', left: '#eab308', right: '#ca8a04', lantern: true, swatch: '#facc15', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="7" y="5" width="10" height="14" rx="2" fill="#fef08a" stroke="#b45309" stroke-width="1.6"/><path d="M9 5V3h6v2M8 19h8" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/></svg>' },
+        { id: 11, key: '-', cat: 'build', name: 'Nieve',    top: '#f8fafc', left: '#e2ecf5', right: '#cbd9e8', snow: true, swatch: '#f8fafc', iconSvg: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/></svg>' },
+        { id: 12, key: '=', cat: 'build', name: 'Flores',   top: '#f472b6', left: '#ec4899', right: '#db2777', flowers: true, nonSolid: true, swatch: '#fce7f3', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20v-7" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="8" r="3" fill="#f472b6"/><circle cx="8.5" cy="10.5" r="2.6" fill="#fb7185"/><circle cx="15.5" cy="10.5" r="2.6" fill="#facc15"/><circle cx="12" cy="10.5" r="2" fill="#fef08a"/></svg>' },
+        // Bloques arquitectónicos
+        { id: 13, key: 'D', cat: 'build', name: 'Puerta',   top: '#9a6337', left: '#85522b', right: '#6e4220', door: true, rotatable: true, swatch: '#fef3c7', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="5" y="3" width="14" height="18" rx="1.5" fill="#9a6337" stroke="#5c3518" stroke-width="1.6"/><rect x="7.5" y="5.5" width="9" height="5.5" rx="0.8" fill="#b87b48"/><circle cx="15.5" cy="13.5" r="1.3" fill="#fde047"/></svg>' },
+        { id: 14, key: 'V', cat: 'build', name: 'Cerca',    top: '#c28b52', left: '#a6723d', right: '#875a2e', fence: true, swatch: '#fef3c7', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="6" width="3.5" height="14" rx="1" fill="#a6723d"/><rect x="10.2" y="6" width="3.5" height="14" rx="1" fill="#c28b52"/><rect x="16.5" y="6" width="3.5" height="14" rx="1" fill="#a6723d"/><rect x="2.5" y="9.5" width="19" height="2.4" rx="0.8" fill="#875a2e"/><rect x="2.5" y="14.5" width="19" height="2.4" rx="0.8" fill="#875a2e"/></svg>' },
+        { id: 15, key: 'S', cat: 'build', name: 'Escalera', top: '#b0bac9', left: '#8a96a8', right: '#6b778a', stairs: true, rotatable: true, swatch: '#e2e8f0', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 19h16v-4h-5v-4h-5V7H4z" fill="#94a3b8" stroke="#475569" stroke-width="1.5" stroke-linejoin="round"/></svg>' },
+        { id: 16, key: 'H', cat: 'build', name: 'Chimenea', top: '#b8503a', left: '#9e412e', right: '#7d3122', chimney: true, swatch: '#fee2e2', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="7" y="10" width="10" height="11" rx="1" fill="#b8503a" stroke="#7d3122" stroke-width="1.4"/><rect x="5.5" y="8.5" width="13" height="2.5" rx="0.8" fill="#9ca8b8"/><circle cx="11" cy="5.5" r="2" fill="#cbd5e1"/><circle cx="14" cy="3.8" r="1.6" fill="#e2e8f0"/></svg>' },
+        // Muebles de interior
+        { id: 17, key: 'T', cat: 'furniture', name: 'Mesa',     top: '#d4a373', left: '#b58355', right: '#94653c', table: true, swatch: '#fef3c7', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="7" width="18" height="3.2" rx="1" fill="#b58355" stroke="#784b26" stroke-width="1.2"/><rect x="5" y="10.2" width="2.5" height="9" rx="0.6" fill="#94653c"/><rect x="16.5" y="10.2" width="2.5" height="9" rx="0.6" fill="#94653c"/></svg>' },
+        { id: 18, key: 'Y', cat: 'furniture', name: 'Silla',    top: '#c98a55', left: '#a66d3e', right: '#85532c', chair: true, rotatable: true, swatch: '#ffedd5', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="4" width="3" height="16" rx="1" fill="#85532c"/><rect x="6" y="11" width="12" height="3" rx="1" fill="#c98a55" stroke="#784421" stroke-width="1.1"/><rect x="15" y="14" width="2.6" height="6" rx="0.6" fill="#85532c"/></svg>' },
+        { id: 19, key: 'U', cat: 'furniture', name: 'Alfombra', top: '#e11d48', left: '#be123c', right: '#9f1239', rug: true, nonSolid: true, swatch: '#ffe4e6', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="6" width="18" height="12" rx="2" fill="#e11d48" stroke="#fb7185" stroke-width="1.5"/><rect x="6" y="9" width="12" height="6" rx="1" fill="#fef3c7" opacity="0.85"/></svg>' },
+        { id: 20, key: 'J', cat: 'furniture', name: 'Estante',  top: '#9c6644', left: '#7f5539', right: '#633f28', bookshelf: true, rotatable: true, swatch: '#ede9fe', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="3" width="16" height="18" rx="1.5" fill="#7f5539" stroke="#4a2e1b" stroke-width="1.4"/><rect x="6.5" y="5.5" width="3" height="4.5" fill="#ef4444"/><rect x="10" y="5.5" width="3" height="4.5" fill="#38bdf8"/><rect x="13.5" y="5.5" width="3.5" height="4.5" fill="#facc15"/><rect x="6.5" y="13" width="3.5" height="5" fill="#22c55e"/><rect x="10.5" y="13" width="3" height="5" fill="#a855f7"/><rect x="14" y="13" width="3" height="5" fill="#f97316"/></svg>' },
+        { id: 21, key: 'L', cat: 'furniture', name: 'Maceta',   top: '#22c55e', left: '#c26d47', right: '#a35634', plant: true, swatch: '#dcfce7', iconSvg: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 13h10l-1.5 7h-7z" fill="#c26d47" stroke="#8c4627" stroke-width="1.3"/><circle cx="12" cy="9" r="3.5" fill="#22c55e"/><circle cx="8.5" cy="10.5" r="2.6" fill="#16a34a"/><circle cx="15.5" cy="10.5" r="2.6" fill="#4ade80"/></svg>' }
+      ];
+
+      const BLOCK_MAP = {};
+      BLOCKS.forEach(b => { BLOCK_MAP[b.id] = b; });
+
+      const CAT_PALETTES = [
+        { name: 'Naranja', body: '#f59e42', shade: '#d97b24', belly: '#fde7c8', ear: '#f9a8d4', patch: null },
+        { name: 'Blanco',  body: '#f8fafc', shade: '#cbd5e1', belly: '#ffffff', ear: '#fbcfe8', patch: null },
+        { name: 'Negro',   body: '#334155', shade: '#1e293b', belly: '#475569', ear: '#f472b6', patch: null },
+        { name: 'Calicó',  body: '#fffbeb', shade: '#e2e8f0', belly: '#ffffff', ear: '#f9a8d4', patch: '#ea580c', patch2: '#334155' }
+      ];
+
+      // =========================================================================
+      // 2. ESTADO GLOBAL DEL JUEGO
+      // =========================================================================
+      function createEmptyGrid() {
+        const g = [];
+        for (let x = 0; x < GRID_X; x++) {
+          g[x] = [];
+          for (let y = 0; y < GRID_Y; y++) {
+            g[x][y] = new Uint8Array(GRID_Z);
+          }
+        }
+        return g;
+      }
+
+      function createCatEntity(id, x, y, colorIdx) {
+        return {
+          id,
+          x, y, z: 1,
+          tx: x, ty: y, tz: 1,
+          dirX: 1, dirY: 0,
+          state: 'idle', // idle | walk | sit | sleep | gotoBowl | eat | gotoBed | chase
+          timer: 1.5 + Math.random() * 2,
+          path: [],
+          hop: 0,
+          blinkTimer: 2 + Math.random() * 3,
+          colorIdx,
+          screenBox: null,
+          emote: null,
+          emoteTimer: 0
+        };
+      }
+
+      const state = {
+        grid: createEmptyGrid(),
+        meta: {},       // "x,y,z" -> { open, openAnim, rot }
+        undoStack: [],
+        redoStack: [],
+        maxVisibleLayer: GRID_Z,
+        selectedBlock: 1,
+        paletteFilter: 'all',
+        tool: 'build',  // build | erase | fill | eyedropper | bowl | bed | yarn
+        symmetry: false,
+        zenMode: false,
+        rot: 0,         // cámara 0..3
+        blockRot: 0,    // orientación de bloque 0..3
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        nightMode: false,
+        snowing: false,
+        soundEnabled: true,
+        showCat: true,
+        showCat2: false,
+        catColorIndex: 0,
+        cat2ColorIndex: 3,
+        hover: null,
+        bowl: null,     // { x, y, z, food: 0..100 }
+        bed: null,      // { x, y, z }
+        yarn: null,     // { x, y, z, vx, vy, roll }
+        lightMap: null,
+        lightDirty: true,
+        pawprints: [],
+        particles: [],
+        snowflakes: [],
+        clouds: [],
+        stars: [],
+        distantProps: [],
+        fauna: { butterflies: [], fireflies: [], birds: [] },
+        cats: [createCatEntity(1, 7, 9, 0), createCatEntity(2, 4, 9, 3)],
+        time: 0,
+        memorySaves: [],
+        currentSaveId: null,
+        pendingDeleteId: null,
+        keys: { space: false },
+        pointer: { down: false, button: 0, panning: false, lastX: 0, lastY: 0, moved: false, screenX: 0, screenY: 0, hoveredEntity: null }
+      };
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // =========================================================================
+      // 3. UTILIDADES DE GRILLA, METADATOS, HISTORIAL Y AUDIO
+      // =========================================================================
+      function inBounds(x, y, z) {
+        return x >= 0 && x < GRID_X && y >= 0 && y < GRID_Y && z >= 0 && z < GRID_Z;
+      }
+
+      function metaKey(x, y, z) { return `${x},${y},${z}`; }
+      function getMeta(x, y, z) { return state.meta[metaKey(x, y, z)] || null; }
+
+      function getBlock(x, y, z) {
+        if (!inBounds(x, y, z)) return 0;
+        return state.grid[x][y][z];
+      }
+
+      function setBlock(x, y, z, id, metaData) {
+        if (!inBounds(x, y, z)) return;
+        state.grid[x][y][z] = id;
+        state.lightDirty = true;
+        const k = metaKey(x, y, z);
+        if (id === 0) {
+          delete state.meta[k];
+        } else if (metaData) {
+          state.meta[k] = { ...metaData, openAnim: metaData.open ? 1 : 0 };
+        } else if (id === 13) {
+          state.meta[k] = { open: false, openAnim: 0, rot: state.blockRot };
+        } else if (id === 15 || id === 18 || id === 20) {
+          state.meta[k] = { rot: state.blockRot };
+        } else {
+          delete state.meta[k];
+        }
+        // Limpiar huellitas en esa columna
+        state.pawprints = state.pawprints.filter(p => !(Math.round(p.x) === x && Math.round(p.y) === y));
+      }
+
+      function cloneGrid(g) {
+        const out = createEmptyGrid();
+        for (let x = 0; x < GRID_X; x++) {
+          for (let y = 0; y < GRID_Y; y++) {
+            out[x][y].set(g[x][y]);
+          }
+        }
+        return out;
+      }
+
+      function cloneMeta(m) {
+        const out = {};
+        for (const k in m) out[k] = { ...m[k] };
+        return out;
+      }
+
+      function makeHistorySnapshot() {
+        return {
+          grid: cloneGrid(state.grid),
+          meta: cloneMeta(state.meta),
+          bowl: state.bowl ? { ...state.bowl } : null,
+          bed: state.bed ? { ...state.bed } : null,
+          yarn: state.yarn ? { ...state.yarn } : null
+        };
+      }
+
+      function applyHistorySnapshot(snap) {
+        state.grid = snap.grid;
+        state.meta = snap.meta || {};
+        state.bowl = snap.bowl;
+        state.bed = snap.bed;
+        state.yarn = snap.yarn;
+        state.lightDirty = true;
+      }
+
+      function pushHistory() {
+        state.undoStack.push(makeHistorySnapshot());
+        if (state.undoStack.length > 45) state.undoStack.shift();
+        state.redoStack = [];
+        updateHistoryButtons();
+      }
+
+      function undo() {
+        if (!state.undoStack.length) return;
+        state.redoStack.push(makeHistorySnapshot());
+        applyHistorySnapshot(state.undoStack.pop());
+        playSound('erase');
+        updateHistoryButtons();
+        showToast('↩️ Acción deshecha');
+      }
+
+      function redo() {
+        if (!state.redoStack.length) return;
+        state.undoStack.push(makeHistorySnapshot());
+        applyHistorySnapshot(state.redoStack.pop());
+        playSound('place');
+        updateHistoryButtons();
+        showToast('↪️ Acción rehecha');
+      }
+
+      function updateHistoryButtons() {
+        const u = document.getElementById('btnUndo');
+        const r = document.getElementById('btnRedo');
+        if (u) u.disabled = state.undoStack.length === 0;
+        if (r) r.disabled = state.redoStack.length === 0;
+      }
+
+      // Audio sintetizado seguro con Web Audio API
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playSound(type) {
+        const ac = getAudioCtx();
+        if (!ac) return;
+        try {
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.connect(gain);
+          gain.connect(ac.destination);
+
+          if (type === 'place') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
+          } else if (type === 'erase') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(280, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
+          } else if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(540, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+            osc.start(now); osc.stop(now + 0.05);
+          } else if (type === 'door') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.linearRampToValueAtTime(310, now + 0.09);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now); osc.stop(now + 0.13);
+          } else if (type === 'meow') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(640, now);
+            osc.frequency.exponentialRampToValueAtTime(860, now + 0.1);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.28);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.1, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.start(now); osc.stop(now + 0.32);
+          } else if (type === 'eat') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(420 + Math.random() * 120, now);
+            osc.frequency.exponentialRampToValueAtTime(240, now + 0.05);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now); osc.stop(now + 0.065);
+          } else if (type === 'shutter') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(900, now);
+            osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.start(now); osc.stop(now + 0.075);
+          }
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById('toastContainer');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          setTimeout(() => el.remove(), 260);
+        }, 2100);
+      }
+
+      // =========================================================================
+      // 4. MAPA DE ILUMINACIÓN CÁLIDA DE FAROLES (MODO NOCHE)
+      // =========================================================================
+      function recomputeLanternLight() {
+        const total = GRID_X * GRID_Y * GRID_Z;
+        if (!state.lightMap || state.lightMap.length !== total) {
+          state.lightMap = new Float32Array(total);
+        } else {
+          state.lightMap.fill(0);
+        }
+
+        const lanterns = [];
+        for (let x = 0; x < GRID_X; x++) {
+          for (let y = 0; y < GRID_Y; y++) {
+            for (let z = 0; z < GRID_Z; z++) {
+              if (state.grid[x][y][z] === 10) lanterns.push([x, y, z]);
+            }
+          }
+        }
+
+        const radius = 3.5;
+        for (const [lx, ly, lz] of lanterns) {
+          const x0 = Math.max(0, Math.floor(lx - radius));
+          const x1 = Math.min(GRID_X - 1, Math.ceil(lx + radius));
+          const y0 = Math.max(0, Math.floor(ly - radius));
+          const y1 = Math.min(GRID_Y - 1, Math.ceil(ly + radius));
+          const z0 = Math.max(0, Math.floor(lz - radius));
+          const z1 = Math.min(GRID_Z - 1, Math.ceil(lz + radius));
+          for (let x = x0; x <= x1; x++) {
+            for (let y = y0; y <= y1; y++) {
+              for (let z = z0; z <= z1; z++) {
+                const dist = Math.hypot(x - lx, y - ly, (z - lz) * 0.9);
+                if (dist > radius) continue;
+                const val = Math.pow(1 - dist / radius, 1.35);
+                const idx = (x * GRID_Y + y) * GRID_Z + z;
+                if (val > state.lightMap[idx]) state.lightMap[idx] = val;
+              }
+            }
+          }
+        }
+        state.lightDirty = false;
+      }
+
+      function getWarmLightAt(x, y, z) {
+        if (!state.nightMode || !inBounds(x, y, z)) return 0;
+        if (state.lightDirty) recomputeLanternLight();
+        return state.lightMap[(x * GRID_Y + y) * GRID_Z + z] || 0;
+      }
+
+      // =========================================================================
+      // 5. PROYECCIÓN ISOMÉTRICA Y MÉTRICAS DE CÁMARA
+      // =========================================================================
+      function toViewCoords(x, y) {
+        if (state.rot === 0) return [x, y];
+        if (state.rot === 1) return [y, GRID_X - 1 - x];
+        if (state.rot === 2) return [GRID_X - 1 - x, GRID_Y - 1 - y];
+        return [GRID_Y - 1 - y, x];
+      }
+
+      function fromViewCoords(rx, ry) {
+        if (state.rot === 0) return [rx, ry];
+        if (state.rot === 1) return [GRID_X - 1 - ry, rx];
+        if (state.rot === 2) return [GRID_X - 1 - rx, GRID_Y - 1 - ry];
+        return [ry, GRID_Y - 1 - rx];
+      }
+
+      function getMetrics(w, h) {
+        const isPortraitMobile = w < h && w <= 640;
+        const baseScale = isPortraitMobile
+          ? Math.min(w / 620, h / 640)
+          : Math.min(w / 760, h / 560);
+        const z = Math.max(0.52, Math.min(1.6, baseScale)) * state.zoom;
+        const tileW = 46 * z;
+        const tileH = 24 * z;
+        const blockH = 26 * z;
+        const originX = w * 0.5 + state.panX;
+        const originY = h * (isPortraitMobile ? 0.50 : 0.54) - (GRID_X * tileH * 0.34) + state.panY;
+        return { z, tileW, tileH, blockH, originX, originY, w, h };
+      }
+
+      function isoProject(x, y, z, m) {
+        const [rx, ry] = toViewCoords(x, y);
+        return {
+          x: m.originX + (rx - ry) * (m.tileW * 0.5),
+          y: m.originY + (rx + ry) * (m.tileH * 0.5) - z * m.blockH
+        };
+      }
+
+      function isoProjectFloat(x, y, z, m) {
+        let rx = x, ry = y;
+        if (state.rot === 1) { rx = y; ry = GRID_X - 1 - x; }
+        else if (state.rot === 2) { rx = GRID_X - 1 - x; ry = GRID_Y - 1 - y; }
+        else if (state.rot === 3) { rx = GRID_Y - 1 - y; ry = x; }
+        return {
+          x: m.originX + (rx - ry) * (m.tileW * 0.5),
+          y: m.originY + (rx + ry) * (m.tileH * 0.5) - z * m.blockH
+        };
+      }
+
+      function getCubePolygons(x, y, z, m) {
+        const p = isoProject(x, y, z, m);
+        const hw = m.tileW * 0.5;
+        const hh = m.tileH * 0.5;
+        const bh = m.blockH;
+        const top = [
+          { x: p.x,      y: p.y - bh },
+          { x: p.x + hw, y: p.y + hh - bh },
+          { x: p.x,      y: p.y + m.tileH - bh },
+          { x: p.x - hw, y: p.y + hh - bh }
+        ];
+        const left = [
+          { x: p.x - hw, y: p.y + hh - bh },
+          { x: p.x,      y: p.y + m.tileH - bh },
+          { x: p.x,      y: p.y + m.tileH },
+          { x: p.x - hw, y: p.y + hh }
+        ];
+        const right = [
+          { x: p.x + hw, y: p.y + hh - bh },
+          { x: p.x,      y: p.y + m.tileH - bh },
+          { x: p.x,      y: p.y + m.tileH },
+          { x: p.x + hw, y: p.y + hh }
+        ];
+        return { p, top, left, right };
+      }
+
+      function pointInPoly(px, py, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y;
+          const xj = poly[j].x, yj = poly[j].y;
+          const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi + 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function drawPoly(c, pts, fill, stroke, lineW) {
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.closePath();
+        if (fill) { c.fillStyle = fill; c.fill(); }
+        if (stroke) { c.strokeStyle = stroke; c.lineWidth = lineW || 1; c.stroke(); }
+      }
+
+      // Helper para dibujar sub-cajas isométricas (muebles, cercas, puertas, escaleras)
+      function drawIsoBox(c, gx, gy, gz, x0, x1, y0, y1, z0, z1, m, cols, strokeCol) {
+        const p = isoProject(gx, gy, gz, m);
+        const hw = m.tileW * 0.5;
+        const hh = m.tileH * 0.5;
+        const bh = m.blockH;
+        const pt = (u, v, w) => ({
+          x: p.x + (u - v) * hw,
+          y: p.y + (u + v) * hh - w * bh
+        });
+
+        const top = [pt(x0, y0, z1), pt(x1, y0, z1), pt(x1, y1, z1), pt(x0, y1, z1)];
+        const left = [pt(x0, y1, z1), pt(x1, y1, z1), pt(x1, y1, z0), pt(x0, y1, z0)];
+        const right = [pt(x1, y0, z1), pt(x1, y1, z1), pt(x1, y1, z0), pt(x1, y0, z0)];
+        const st = strokeCol || 'rgba(15, 23, 42, 0.14)';
+
+        drawPoly(c, left, cols.left, st, 0.8);
+        drawPoly(c, right, cols.right, st, 0.8);
+        drawPoly(c, top, cols.top, st, 0.8);
+      }
+
+      // =========================================================================
+      // 6. PLANTILLAS PREDEFINIDAS (EN BLANCO, CASITA, CABAÑA, ISLA)
+      // =========================================================================
+      function loadTemplate(name, recordUndo = true) {
+        if (recordUndo) pushHistory();
+        state.grid = createEmptyGrid();
+        state.meta = {};
+        state.bowl = null;
+        state.bed = null;
+        state.yarn = null;
+        state.pawprints = [];
+        state.lightDirty = true;
+
+        if (name === 'casita') {
+          state.snowing = false;
+          // Base de pasto
+          for (let x = 0; x < GRID_X; x++) {
+            for (let y = 0; y < GRID_Y; y++) setBlock(x, y, 0, 1);
+          }
+          // Caminito de piedra
+          for (let y = 8; y < GRID_Y; y++) { setBlock(6, y, 0, 3); setBlock(7, y, 0, 3); }
+          // Estanque pequeño
+          for (let x = 10; x <= 12; x++) for (let y = 8; y <= 11; y++) setBlock(x, y, 0, 8);
+
+          // Paredes de la casita (x: 4..9, y: 3..7, z: 1..3)
+          for (let z = 1; z <= 3; z++) {
+            for (let x = 4; x <= 9; x++) {
+              setBlock(x, 3, z, 4);
+              setBlock(x, 7, z, 4);
+            }
+            for (let y = 4; y <= 6; y++) {
+              setBlock(4, y, z, 4);
+              setBlock(9, y, z, 4);
+            }
+          }
+          // Ventanas de vidrio
+          setBlock(5, 7, 2, 7);
+          setBlock(8, 7, 2, 7);
+          setBlock(9, 5, 2, 7);
+          setBlock(4, 5, 2, 7);
+
+          // Puerta interactiva + escalón
+          setBlock(6, 7, 1, 13, { open: false, rot: 0 });
+          setBlock(6, 7, 2, 0);
+          setBlock(6, 8, 1, 15, { rot: 0 });
+
+          // Interior amueblado (ideal para ver con el Cortador de Capas)
+          setBlock(6, 5, 1, 19);                // Alfombra
+          setBlock(7, 5, 1, 19);                // Alfombra
+          setBlock(7, 4, 1, 17);                // Mesa
+          setBlock(8, 4, 1, 18, { rot: 1 });    // Silla
+          setBlock(5, 4, 1, 20, { rot: 0 });    // Estantería
+          setBlock(8, 6, 1, 21);                // Maceta
+          setBlock(5, 6, 1, 10);                // Farol interior
+
+          // Techo rojo inclinado
+          for (let x = 3; x <= 10; x++) for (let y = 2; y <= 8; y++) setBlock(x, y, 4, 6);
+          for (let x = 4; x <= 9; x++) for (let y = 3; y <= 7; y++) setBlock(x, y, 5, 6);
+          for (let x = 5; x <= 8; x++) for (let y = 4; y <= 6; y++) setBlock(x, y, 6, 6);
+
+          // Chimenea humeante
+          setBlock(8, 3, 5, 16);
+          setBlock(8, 3, 6, 16);
+
+          // Faroles exteriores y cerca
+          setBlock(5, 8, 1, 10);
+          setBlock(8, 8, 1, 10);
+          for (let x = 1; x <= 4; x++) setBlock(x, 10, 1, 14);
+          setBlock(1, 9, 1, 14);
+          setBlock(1, 8, 1, 14);
+
+          // Árbol frondoso
+          for (let z = 1; z <= 3; z++) setBlock(2, 4, z, 4);
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              setBlock(2 + dx, 4 + dy, 4, 9);
+              if (Math.abs(dx) + Math.abs(dy) <= 1) setBlock(2 + dx, 4 + dy, 5, 9);
+            }
+          }
+
+          // Flores en el jardín
+          [[3, 8], [4, 9], [9, 9], [11, 5], [12, 6], [2, 11]].forEach(([fx, fy]) => setBlock(fx, fy, 1, 12));
+
+          // Camita y platito iniciales opcionales
+          state.bed = { x: 5, y: 5, z: 1 };
+        } else if (name === 'cabana') {
+          state.snowing = true;
+          for (let x = 0; x < GRID_X; x++) {
+            for (let y = 0; y < GRID_Y; y++) setBlock(x, y, 0, 11);
+          }
+          // Lago helado
+          for (let x = 9; x <= 12; x++) for (let y = 8; y <= 12; y++) setBlock(x, y, 0, 8);
+          // Cabaña de madera
+          for (let z = 1; z <= 3; z++) {
+            for (let x = 3; x <= 8; x++) { setBlock(x, 3, z, 4); setBlock(x, 7, z, 4); }
+            for (let y = 4; y <= 6; y++) { setBlock(3, y, z, 4); setBlock(8, y, z, 4); }
+          }
+          setBlock(5, 7, 1, 13, { open: false, rot: 0 });
+          setBlock(5, 7, 2, 0);
+          setBlock(4, 7, 2, 7);
+          setBlock(7, 7, 2, 7);
+          setBlock(5, 5, 1, 19);
+          setBlock(6, 5, 1, 17);
+          setBlock(4, 4, 1, 10);
+
+          // Techo nevado
+          for (let x = 2; x <= 9; x++) for (let y = 2; y <= 8; y++) setBlock(x, y, 4, 11);
+          for (let x = 3; x <= 8; x++) for (let y = 3; y <= 7; y++) setBlock(x, y, 5, 11);
+          setBlock(7, 3, 5, 16);
+          setBlock(7, 3, 6, 16);
+
+          // Pinos nevados
+          const pines = [[11, 3], [1, 10]];
+          pines.forEach(([px, py]) => {
+            setBlock(px, py, 1, 4); setBlock(px, py, 2, 4);
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) setBlock(px + dx, py + dy, 3, 9);
+            setBlock(px, py, 4, 9);
+            setBlock(px, py, 5, 11);
+          });
+          setBlock(4, 8, 1, 10);
+          setBlock(7, 8, 1, 10);
+        } else if (name === 'isla') {
+          state.snowing = false;
+          for (let x = 0; x < GRID_X; x++) {
+            for (let y = 0; y < GRID_Y; y++) {
+              const d = Math.hypot(x - 6.5, y - 6.5);
+              if (d > 5.6) setBlock(x, y, 0, 8);
+              else if (d > 4.2) setBlock(x, y, 0, 2);
+              else setBlock(x, y, 0, 1);
+            }
+          }
+          // Faro / torrecita en la isla
+          for (let z = 1; z <= 3; z++) {
+            for (let x = 5; x <= 7; x++) for (let y = 5; y <= 7; y++) {
+              if (x === 6 && y === 6) continue;
+              setBlock(x, y, z, z % 2 === 1 ? 5 : 3);
+            }
+          }
+          setBlock(6, 7, 1, 13, { open: false, rot: 0 });
+          setBlock(6, 7, 2, 0);
+          for (let x = 5; x <= 7; x++) for (let y = 5; y <= 7; y++) setBlock(x, y, 4, 6);
+          setBlock(6, 6, 5, 10);
+          // Palmera / árbol
+          setBlock(9, 4, 1, 4); setBlock(9, 4, 2, 4); setBlock(9, 4, 3, 4);
+          setBlock(9, 4, 4, 9); setBlock(8, 4, 4, 9); setBlock(10, 4, 4, 9); setBlock(9, 3, 4, 9); setBlock(9, 5, 4, 9);
+          setBlock(4, 9, 1, 12); setBlock(8, 9, 1, 12);
+        }
+
+        placeCatsSafely();
+        syncUIState();
+      }
+
+      // =========================================================================
+      // 7. ENTORNO DE MUNDO ABIERTO (CIELO, MONTAÑAS, PRADERA, NUBES, ESTRELLAS)
+      // =========================================================================
+      function initEnvironment() {
+        state.clouds = [];
+        for (let i = 0; i < 8; i++) {
+          state.clouds.push({
+            x: Math.random() * 1.4 - 0.2,
+            y: 0.06 + Math.random() * 0.2,
+            scale: 0.65 + Math.random() * 0.7,
+            speed: 0.004 + Math.random() * 0.006
+          });
+        }
+        state.stars = [];
+        for (let i = 0; i < 65; i++) {
+          state.stars.push({
+            x: Math.random(),
+            y: Math.random() * 0.42,
+            r: 0.8 + Math.random() * 1.5,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+        state.snowflakes = [];
+        for (let i = 0; i < 90; i++) {
+          state.snowflakes.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: 1.5 + Math.random() * 2.5,
+            speedY: 0.08 + Math.random() * 0.12,
+            drift: Math.random() * Math.PI * 2
+          });
+        }
+        // Vegetación lejana en el terreno alrededor de la parcela
+        state.distantProps = [];
+        const rings = [
+          [-4, -3], [-3, 5], [-5, 11], [3, -4], [10, -3], [16, -2],
+          [17, 6], [16, 13], [11, 17], [4, 17], [-3, 16], [-5, 2],
+          [18, 2], [7, -5], [15, 16], [-4, 9]
+        ];
+        rings.forEach(([x, y], i) => {
+          state.distantProps.push({
+            x, y,
+            type: i % 3 === 0 ? 'pine' : (i % 3 === 1 ? 'bush' : 'rock'),
+            scale: 0.75 + (i % 4) * 0.15
+          });
+        });
+      }
+
+      function drawOpenWorldBackground(c, m, isNight, isSnow) {
+        const w = m.w;
+        const h = m.h;
+        const horizonY = Math.max(h * 0.22, Math.min(h * 0.58, h * 0.36 + state.panY * 0.16));
+
+        // 1. Cielo
+        const sky = c.createLinearGradient(0, 0, 0, horizonY);
+        if (isNight) {
+          sky.addColorStop(0, '#0b1224');
+          sky.addColorStop(0.6, '#172546');
+          sky.addColorStop(1, '#26395e');
+        } else if (isSnow) {
+          sky.addColorStop(0, '#94b8d7');
+          sky.addColorStop(0.65, '#c7ddf0');
+          sky.addColorStop(1, '#e8f1f8');
+        } else {
+          sky.addColorStop(0, '#58a6e8');
+          sky.addColorStop(0.6, '#93cef5');
+          sky.addColorStop(1, '#dff2fe');
+        }
+        c.fillStyle = sky;
+        c.fillRect(0, 0, w, horizonY + 2);
+
+        // 2. Estrellas y Luna / Sol
+        if (isNight) {
+          state.stars.forEach(st => {
+            const tw = 0.45 + 0.55 * Math.sin(state.time * 2.2 + st.phase);
+            c.fillStyle = `rgba(255, 253, 232, ${tw.toFixed(2)})`;
+            c.beginPath();
+            c.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+            c.fill();
+          });
+          // Luna
+          const mx = w * 0.82, my = horizonY * 0.34;
+          const mg = c.createRadialGradient(mx, my, 8, mx, my, 46);
+          mg.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+          mg.addColorStop(0.4, 'rgba(254, 249, 195, 0.25)');
+          mg.addColorStop(1, 'rgba(254, 249, 195, 0)');
+          c.fillStyle = mg;
+          c.beginPath(); c.arc(mx, my, 46, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fef9c3';
+          c.beginPath(); c.arc(mx, my, 15, 0, Math.PI * 2); c.fill();
+        } else {
+          // Sol suave
+          const sx = w * 0.82, sy = horizonY * 0.32;
+          const sg = c.createRadialGradient(sx, sy, 8, sx, sy, 68);
+          sg.addColorStop(0, isSnow ? 'rgba(255,255,255,0.85)' : 'rgba(254,240,138,0.95)');
+          sg.addColorStop(0.4, isSnow ? 'rgba(255,255,255,0.22)' : 'rgba(253,224,71,0.28)');
+          sg.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = sg;
+          c.beginPath(); c.arc(sx, sy, 68, 0, Math.PI * 2); c.fill();
+        }
+
+        // 3. Nubes
+        c.fillStyle = isNight ? 'rgba(148, 163, 184, 0.14)' : 'rgba(255, 255, 255, 0.72)';
+        state.clouds.forEach(cl => {
+          const cx = ((cl.x + state.time * cl.speed) % 1.35 - 0.18) * w;
+          const cy = cl.y * horizonY * 2.2;
+          const s = cl.scale * 26;
+          c.beginPath();
+          c.arc(cx, cy, s * 0.7, 0, Math.PI * 2);
+          c.arc(cx + s * 0.75, cy - s * 0.15, s * 0.85, 0, Math.PI * 2);
+          c.arc(cx + s * 1.55, cy, s * 0.65, 0, Math.PI * 2);
+          c.fill();
+        });
+
+        // 4. Cordilleras y colinas con paralaje
+        const parallax = state.panX * 0.08 + state.rot * 90;
+        const drawRidge = (amp, freq, offsetY, col, seed) => {
+          c.beginPath();
+          c.moveTo(0, horizonY + 12);
+          for (let x = 0; x <= w + 20; x += 20) {
+            const t = (x - parallax * seed) * freq;
+            const y = horizonY - offsetY - Math.abs(Math.sin(t) * Math.cos(t * 0.55 + seed)) * amp;
+            c.lineTo(x, y);
+          }
+          c.lineTo(w, horizonY + 12);
+          c.closePath();
+          c.fillStyle = col;
+          c.fill();
+        };
+
+        drawRidge(74, 0.0042, 8, isNight ? '#1e2f4f' : (isSnow ? '#9db6cd' : '#7baed4'), 0.4);
+        drawRidge(44, 0.0068, 2, isNight ? '#192a3d' : (isSnow ? '#b8cde0' : '#79b882'), 0.75);
+        drawRidge(22, 0.011, -3, isNight ? '#162830' : (isSnow ? '#d2e2ee' : '#65ad6e'), 1.1);
+
+        // 5. Terreno infinito hacia el horizonte con neblina
+        const gnd = c.createLinearGradient(0, horizonY, 0, h);
+        if (isNight) {
+          gnd.addColorStop(0, '#1a2c38');
+          gnd.addColorStop(0.28, '#1b312f');
+          gnd.addColorStop(1, '#122223');
+        } else if (isSnow) {
+          gnd.addColorStop(0, '#dbe8f4');
+          gnd.addColorStop(0.3, '#e6f0f8');
+          gnd.addColorStop(1, '#cdddea');
+        } else {
+          gnd.addColorStop(0, '#9bd09c');
+          gnd.addColorStop(0.25, '#78be74');
+          gnd.addColorStop(1, '#589c56');
+        }
+        c.fillStyle = gnd;
+        c.fillRect(0, horizonY, w, h - horizonY);
+
+        // Neblina suave en la línea de horizonte
+        const fog = c.createLinearGradient(0, horizonY - 24, 0, horizonY + 42);
+        const fogCol = isNight ? '38, 57, 94' : (isSnow ? '232, 241, 248' : '223, 242, 254');
+        fog.addColorStop(0, `rgba(${fogCol}, 0)`);
+        fog.addColorStop(0.5, `rgba(${fogCol}, 0.55)`);
+        fog.addColorStop(1, `rgba(${fogCol}, 0)`);
+        c.fillStyle = fog;
+        c.fillRect(0, horizonY - 24, w, 66);
+
+        // 6. Vegetación lejana alrededor del terreno
+        state.distantProps.forEach(pr => {
+          const p = isoProjectFloat(pr.x, pr.y, 0, m);
+          if (p.y < horizonY + 4 || p.x < -60 || p.x > w + 60) return;
+          const s = pr.scale * m.z;
+          c.save();
+          c.globalAlpha = 0.72;
+          if (pr.type === 'pine') {
+            c.fillStyle = isNight ? '#112922' : (isSnow ? '#5b8278' : '#357a49');
+            c.beginPath();
+            c.moveTo(p.x, p.y - 34 * s);
+            c.lineTo(p.x - 13 * s, p.y - 6 * s);
+            c.lineTo(p.x + 13 * s, p.y - 6 * s);
+            c.closePath();
+            c.fill();
+            if (isSnow) {
+              c.fillStyle = '#f1f5f9';
+              c.beginPath();
+              c.moveTo(p.x, p.y - 34 * s);
+              c.lineTo(p.x - 6 * s, p.y - 20 * s);
+              c.lineTo(p.x + 6 * s, p.y - 20 * s);
+              c.closePath();
+              c.fill();
+            }
+          } else if (pr.type === 'bush') {
+            c.fillStyle = isNight ? '#17362b' : (isSnow ? '#9ab6b8' : '#4a9656');
+            c.beginPath(); c.arc(p.x, p.y - 6 * s, 9 * s, 0, Math.PI * 2); c.fill();
+          } else {
+            c.fillStyle = isNight ? '#334155' : '#8a99ad';
+            c.beginPath(); c.ellipse(p.x, p.y - 3 * s, 10 * s, 5 * s, 0, 0, Math.PI * 2); c.fill();
+          }
+          c.restore();
+        });
+      }
+
+      // =========================================================================
+      // 8. DIBUJO DE PARCELA BASE, BLOQUES, MUEBLES Y ENTIDADES
+      // =========================================================================
+      function drawParcelBase(c, m, isNight, isSnow, showGrid) {
+        const hw = m.tileW * 0.5;
+        const hh = m.tileH * 0.5;
+        const pTop    = isoProjectFloat(0, 0, 0, m);
+        const pRight  = isoProjectFloat(GRID_X, 0, 0, m);
+        const pBottom = isoProjectFloat(GRID_X, GRID_Y, 0, m);
+        const pLeft   = isoProjectFloat(0, GRID_Y, 0, m);
+
+        // Ajuste de vértices a las esquinas exactas de la parcela
+        const corners = [
+          { x: pTop.x, y: pTop.y },
+          { x: pRight.x, y: pRight.y },
+          { x: pBottom.x, y: pBottom.y },
+          { x: pLeft.x, y: pLeft.y }
+        ];
+
+        // Borde sutil de parcela integrada al suelo
+        const padFill = isNight
+          ? 'rgba(30, 48, 56, 0.72)'
+          : (isSnow ? 'rgba(241, 245, 249, 0.72)' : 'rgba(112, 186, 104, 0.65)');
+        const borderCol = isNight ? 'rgba(148, 163, 184, 0.35)' : 'rgba(255, 255, 255, 0.55)';
+        drawPoly(c, corners, padFill, borderCol, 2);
+
+        if (!showGrid) return;
+
+        c.save();
+        c.strokeStyle = isNight ? 'rgba(148, 163, 184, 0.18)' : 'rgba(15, 23, 42, 0.11)';
+        c.lineWidth = 1;
+        for (let i = 1; i < GRID_X; i++) {
+          const a = isoProjectFloat(i, 0, 0, m);
+          const b = isoProjectFloat(i, GRID_Y, 0, m);
+          c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+        }
+        for (let j = 1; j < GRID_Y; j++) {
+          const a = isoProjectFloat(0, j, 0, m);
+          const b = isoProjectFloat(GRID_X, j, 0, m);
+          c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+        }
+
+        // Línea guía de simetría si está activa
+        if (state.symmetry) {
+          const a = isoProjectFloat(GRID_X / 2, 0, 0, m);
+          const b = isoProjectFloat(GRID_X / 2, GRID_Y, 0, m);
+          c.strokeStyle = 'rgba(139, 92, 246, 0.85)';
+          c.lineWidth = 2.4;
+          c.setLineDash([6, 5]);
+          c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+          c.setLineDash([]);
+        }
+        c.restore();
+      }
+
+      function drawBlock(c, x, y, z, id, m, isNight, alphaOverride) {
+        const def = BLOCK_MAP[id];
+        if (!def) return;
+
+        const isPreview = alphaOverride !== undefined;
+        const warmLight = (!isPreview && isNight) ? getWarmLightAt(x, y, z) : 0;
+
+        c.save();
+        if (isPreview) c.globalAlpha = alphaOverride;
+
+        // Sombra de contacto en la base si apoya sobre el suelo o sobre otro bloque
+        if (!isPreview && z === 0 && !def.water && !def.nonSolid) {
+          const p = isoProject(x, y, z, m);
+          const hw = m.tileW * 0.52;
+          const hh = m.tileH * 0.52;
+          drawPoly(c, [
+            { x: p.x, y: p.y + 2 },
+            { x: p.x + hw, y: p.y + hh + 2 },
+            { x: p.x, y: p.y + m.tileH + 3 },
+            { x: p.x - hw, y: p.y + hh + 2 }
+          ], 'rgba(15, 23, 42, 0.14)');
+        }
+
+        const drawWarmTint = () => {
+          if (warmLight > 0.05 && !def.lantern) {
+            const p = isoProject(x, y, z, m);
+            const r = 24 * m.z;
+            const cy = p.y + m.tileH * 0.35 - m.blockH * 0.35;
+            const g = c.createRadialGradient(p.x, cy, 1, p.x, cy, r);
+            g.addColorStop(0, `rgba(255, 206, 95, ${(warmLight * 0.36).toFixed(3)})`);
+            g.addColorStop(1, 'rgba(255, 206, 95, 0)');
+            c.fillStyle = g;
+            c.beginPath(); c.arc(p.x, cy, r, 0, Math.PI * 2); c.fill();
+          }
+        };
+
+        // 1. FLORES
+        if (def.flowers) {
+          const p = isoProject(x, y, z, m);
+          const baseY = p.y + m.tileH * 0.52;
+          const sway = Math.sin(state.time * 2.4 + x * 1.1 + y * 0.9) * 1.8 * m.z;
+          const stems = [
+            { ox: -7, oy: 2,  h: 13, col: '#f472b6' },
+            { ox: 6,  oy: 3,  h: 15, col: '#facc15' },
+            { ox: 0,  oy: -3, h: 17, col: '#fb7185' },
+            { ox: -3, oy: 6,  h: 11, col: '#a78bfa' }
+          ];
+          stems.forEach((st, idx) => {
+            const sx = p.x + st.ox * m.z;
+            const sy = baseY + st.oy * m.z;
+            const tipX = sx + sway * (idx % 2 === 0 ? 1 : -0.7);
+            const tipY = sy - st.h * m.z;
+            c.strokeStyle = isNight && warmLight < 0.3 ? '#166534' : '#22c55e';
+            c.lineWidth = Math.max(1.4, 1.9 * m.z);
+            c.beginPath();
+            c.moveTo(sx, sy);
+            c.quadraticCurveTo(sx, sy - st.h * 0.5 * m.z, tipX, tipY);
+            c.stroke();
+            c.fillStyle = st.col;
+            c.beginPath(); c.arc(tipX, tipY, 3.5 * m.z, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#fef9c3';
+            c.beginPath(); c.arc(tipX, tipY, 1.25 * m.z, 0, Math.PI * 2); c.fill();
+          });
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 2. PUERTA INTERACTIVA ORIENTABLE (13)
+        if (def.door) {
+          const meta = isPreview ? { open: false, openAnim: 0, rot: state.blockRot } : (getMeta(x, y, z) || { open: false, openAnim: 0, rot: 0 });
+          const openAnim = meta.openAnim !== undefined ? meta.openAnim : (meta.open ? 1 : 0);
+          const orient = (((meta.rot || 0) - state.rot) % 4 + 4) % 4;
+          const lit = !isNight || warmLight > 0.35;
+          const woodCols = lit ? { top: '#a86c3d', left: '#8f5930', right: '#734523' } : { top: '#784a28', left: '#633c1f', right: '#4f2f17' };
+          const frameCols = lit ? { top: '#7a4b27', left: '#663d1f', right: '#523017' } : { top: '#59361c', left: '#472a15', right: '#382010' };
+
+          const drawRotBox = (x0, x1, y0, y1, z0, z1, cols) => {
+            let rx0 = x0, rx1 = x1, ry0 = y0, ry1 = y1;
+            if (orient === 1) { rx0 = 1 - y1; rx1 = 1 - y0; ry0 = x0; ry1 = x1; }
+            else if (orient === 2) { rx0 = 1 - x1; rx1 = 1 - x0; ry0 = 1 - y1; ry1 = 1 - y0; }
+            else if (orient === 3) { rx0 = y0; rx1 = y1; ry0 = 1 - x1; ry1 = 1 - x0; }
+            drawIsoBox(c, x, y, z, rx0, rx1, ry0, ry1, z0, z1, m, cols);
+          };
+
+          drawRotBox(0.04, 0.16, 0.78, 0.96, 0, 1.0, frameCols);
+          drawRotBox(0.84, 0.96, 0.78, 0.96, 0, 1.0, frameCols);
+          drawRotBox(0.04, 0.96, 0.78, 0.96, 0.88, 1.0, frameCols);
+
+          if (openAnim < 0.45) {
+            const slide = openAnim * 0.5;
+            drawRotBox(0.16, 0.84 - slide * 0.5, 0.82 - slide * 0.4, 0.92 - slide * 0.4, 0, 0.88, woodCols);
+            const p = isoProject(x, y, z, m);
+            c.fillStyle = '#fde047';
+            c.beginPath();
+            c.arc(p.x + (orient % 2 === 0 ? 5 : -5) * m.z, p.y + m.tileH * 0.52 - m.blockH * 0.42, 2.2 * m.z, 0, Math.PI * 2);
+            c.fill();
+          } else {
+            drawRotBox(0.12, 0.24, 0.16, 0.82, 0, 0.88, woodCols);
+          }
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 3. CERCA AUTOCONECTABLE (14)
+        if (def.fence) {
+          const lit = !isNight || warmLight > 0.35;
+          const cols = lit ? { top: '#c28b52', left: '#a6723d', right: '#875a2e' } : { top: '#8c633a', left: '#75512d', right: '#5c3e21' };
+          drawIsoBox(c, x, y, z, 0.36, 0.64, 0.36, 0.64, 0, 0.86, m, cols);
+          const connects = (nx, ny) => {
+            const nb = getBlock(nx, ny, z);
+            return nb !== 0 && nb !== 8 && nb !== 12 && nb !== 19;
+          };
+          const [rx0, ry0] = toViewCoords(x, y);
+          [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 0, dy: -1 }].forEach(d => {
+            if (!connects(x + d.dx, y + d.dy)) return;
+            const [rx1, ry1] = toViewCoords(x + d.dx, y + d.dy);
+            const vdx = rx1 - rx0, vdy = ry1 - ry0;
+            if (vdx > 0) {
+              drawIsoBox(c, x, y, z, 0.55, 1.0, 0.43, 0.57, 0.58, 0.72, m, cols);
+              drawIsoBox(c, x, y, z, 0.55, 1.0, 0.43, 0.57, 0.24, 0.38, m, cols);
+            } else if (vdx < 0) {
+              drawIsoBox(c, x, y, z, 0.0, 0.45, 0.43, 0.57, 0.58, 0.72, m, cols);
+              drawIsoBox(c, x, y, z, 0.0, 0.45, 0.43, 0.57, 0.24, 0.38, m, cols);
+            } else if (vdy > 0) {
+              drawIsoBox(c, x, y, z, 0.43, 0.57, 0.55, 1.0, 0.58, 0.72, m, cols);
+              drawIsoBox(c, x, y, z, 0.43, 0.57, 0.55, 1.0, 0.24, 0.38, m, cols);
+            } else if (vdy < 0) {
+              drawIsoBox(c, x, y, z, 0.43, 0.57, 0.0, 0.45, 0.58, 0.72, m, cols);
+              drawIsoBox(c, x, y, z, 0.43, 0.57, 0.0, 0.45, 0.24, 0.38, m, cols);
+            }
+          });
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 4. ESCALERA ORIENTABLE (15)
+        if (def.stairs) {
+          const meta = isPreview ? { rot: state.blockRot } : getMeta(x, y, z);
+          const orient = (((meta ? meta.rot : 0) - state.rot) % 4 + 4) % 4;
+          const lit = !isNight || warmLight > 0.35;
+          const cols = lit ? { top: '#b0bac9', left: '#8a96a8', right: '#6b778a' } : { top: '#7d8a9c', left: '#606d7d', right: '#495463' };
+          drawIsoBox(c, x, y, z, 0, 1, 0, 1, 0, 0.46, m, cols);
+          if (orient === 0) drawIsoBox(c, x, y, z, 0, 1, 0, 0.5, 0.46, 0.96, m, cols);
+          else if (orient === 1) drawIsoBox(c, x, y, z, 0, 0.5, 0, 1, 0.46, 0.96, m, cols);
+          else if (orient === 2) drawIsoBox(c, x, y, z, 0, 1, 0.5, 1, 0.46, 0.96, m, cols);
+          else drawIsoBox(c, x, y, z, 0.5, 1, 0, 1, 0.46, 0.96, m, cols);
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 5. CHIMENEA (16)
+        if (def.chimney) {
+          const lit = !isNight || warmLight > 0.35;
+          const brickCols = lit ? { top: '#c4543d', left: '#a84430', right: '#853424' } : { top: '#8c3d2d', left: '#753123', right: '#5c251a' };
+          const capCols = lit ? { top: '#b5c0cf', left: '#94a3b8', right: '#758396' } : { top: '#788496', left: '#5d6878', right: '#485261' };
+          drawIsoBox(c, x, y, z, 0.18, 0.82, 0.18, 0.82, 0, 0.84, m, brickCols);
+          drawIsoBox(c, x, y, z, 0.12, 0.88, 0.12, 0.88, 0.84, 1.0, m, capCols);
+          drawIsoBox(c, x, y, z, 0.28, 0.72, 0.28, 0.72, 0.98, 1.02, m, { top: '#1e293b', left: '#0f172a', right: '#0f172a' }, 'rgba(0,0,0,0.2)');
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 6. MESA (17)
+        if (def.table) {
+          const lit = !isNight || warmLight > 0.3;
+          const topCols = lit ? { top: '#ddb082', left: '#be8c5c', right: '#9e6f43' } : { top: '#9c7854', left: '#826141', right: '#694d32' };
+          const legCols = lit ? { top: '#a87446', left: '#8f6037', right: '#734b29' } : { top: '#755030', left: '#614126', right: '#4c321c' };
+          drawIsoBox(c, x, y, z, 0.12, 0.26, 0.12, 0.26, 0, 0.62, m, legCols);
+          drawIsoBox(c, x, y, z, 0.74, 0.88, 0.12, 0.26, 0, 0.62, m, legCols);
+          drawIsoBox(c, x, y, z, 0.12, 0.26, 0.74, 0.88, 0, 0.62, m, legCols);
+          drawIsoBox(c, x, y, z, 0.74, 0.88, 0.74, 0.88, 0, 0.62, m, legCols);
+          drawIsoBox(c, x, y, z, 0.05, 0.95, 0.05, 0.95, 0.62, 0.78, m, topCols);
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 7. SILLA ORIENTABLE (18)
+        if (def.chair) {
+          const meta = isPreview ? { rot: state.blockRot } : getMeta(x, y, z);
+          const orient = (((meta ? meta.rot : 0) - state.rot) % 4 + 4) % 4;
+          const lit = !isNight || warmLight > 0.3;
+          const woodCols = lit ? { top: '#cf935d', left: '#b07845', right: '#8f5d32' } : { top: '#8f643e', left: '#755030', right: '#5c3d23' };
+          const cushionCols = lit ? { top: '#f43f5e', left: '#e11d48', right: '#be123c' } : { top: '#a81d3c', left: '#8f1731', right: '#731126' };
+          const drawChairBox = (x0, x1, y0, y1, z0, z1, cols) => {
+            let rx0 = x0, rx1 = x1, ry0 = y0, ry1 = y1;
+            if (orient === 1) { rx0 = 1 - y1; rx1 = 1 - y0; ry0 = x0; ry1 = x1; }
+            else if (orient === 2) { rx0 = 1 - x1; rx1 = 1 - x0; ry0 = 1 - y1; ry1 = 1 - y0; }
+            else if (orient === 3) { rx0 = y0; rx1 = y1; ry0 = 1 - x1; ry1 = 1 - x0; }
+            drawIsoBox(c, x, y, z, rx0, rx1, ry0, ry1, z0, z1, m, cols);
+          };
+          drawChairBox(0.20, 0.34, 0.20, 0.34, 0, 0.42, woodCols);
+          drawChairBox(0.66, 0.80, 0.20, 0.34, 0, 0.42, woodCols);
+          drawChairBox(0.20, 0.34, 0.66, 0.80, 0, 0.42, woodCols);
+          drawChairBox(0.66, 0.80, 0.66, 0.80, 0, 0.42, woodCols);
+          drawChairBox(0.18, 0.82, 0.18, 0.82, 0.42, 0.54, cushionCols);
+          drawChairBox(0.18, 0.82, 0.18, 0.32, 0.54, 0.98, woodCols);
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 8. ALFOMBRA (19)
+        if (def.rug) {
+          const lit = !isNight || warmLight > 0.25;
+          const outerCols = lit ? { top: '#e11d48', left: '#be123c', right: '#9f1239' } : { top: '#941935', left: '#78132a', right: '#610e21' };
+          const innerCols = lit ? { top: '#fef3c7', left: '#fde68a', right: '#fcd34d' } : { top: '#b8aa84', left: '#9c8f6c', right: '#85795a' };
+          drawIsoBox(c, x, y, z, 0.04, 0.96, 0.04, 0.96, 0, 0.08, m, outerCols, 'rgba(255,255,255,0.22)');
+          drawIsoBox(c, x, y, z, 0.18, 0.82, 0.18, 0.82, 0.07, 0.10, m, innerCols, 'rgba(15,23,42,0.08)');
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 9. ESTANTERÍA ORIENTABLE (20)
+        if (def.bookshelf) {
+          const meta = isPreview ? { rot: state.blockRot } : getMeta(x, y, z);
+          const orient = (((meta ? meta.rot : 0) - state.rot) % 4 + 4) % 4;
+          const lit = !isNight || warmLight > 0.3;
+          const woodCols = lit ? { top: '#a87046', left: '#8c5a34', right: '#6e4526' } : { top: '#734c2f', left: '#5e3d24', right: '#4a2f1b' };
+          const drawShelfBox = (x0, x1, y0, y1, z0, z1, cols) => {
+            let rx0 = x0, rx1 = x1, ry0 = y0, ry1 = y1;
+            if (orient === 1) { rx0 = 1 - y1; rx1 = 1 - y0; ry0 = x0; ry1 = x1; }
+            else if (orient === 2) { rx0 = 1 - x1; rx1 = 1 - x0; ry0 = 1 - y1; ry1 = 1 - y0; }
+            else if (orient === 3) { rx0 = y0; rx1 = y1; ry0 = 1 - x1; ry1 = 1 - x0; }
+            drawIsoBox(c, x, y, z, rx0, rx1, ry0, ry1, z0, z1, m, cols);
+          };
+          drawShelfBox(0.06, 0.94, 0.06, 0.42, 0, 1.0, woodCols);
+          drawShelfBox(0.06, 0.94, 0.42, 0.86, 0, 0.12, woodCols);
+          drawShelfBox(0.06, 0.94, 0.42, 0.86, 0.48, 0.58, woodCols);
+          drawShelfBox(0.06, 0.94, 0.42, 0.86, 0.90, 1.0, woodCols);
+          drawShelfBox(0.14, 0.38, 0.45, 0.82, 0.12, 0.46, { top: '#ef4444', left: '#dc2626', right: '#b91c1c' });
+          drawShelfBox(0.40, 0.62, 0.45, 0.82, 0.12, 0.42, { top: '#38bdf8', left: '#0ea5e9', right: '#0284c7' });
+          drawShelfBox(0.64, 0.86, 0.45, 0.82, 0.12, 0.47, { top: '#facc15', left: '#eab308', right: '#ca8a04' });
+          drawShelfBox(0.16, 0.42, 0.45, 0.82, 0.58, 0.88, { top: '#22c55e', left: '#16a34a', right: '#15803d' });
+          drawShelfBox(0.45, 0.78, 0.45, 0.82, 0.58, 0.85, { top: '#a855f7', left: '#9333ea', right: '#7e22ce' });
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 10. MACETA (21)
+        if (def.plant) {
+          const lit = !isNight || warmLight > 0.3;
+          const potCols = lit ? { top: '#d97b54', left: '#c26640', right: '#9e4f2f' } : { top: '#945237', left: '#7d432b', right: '#633420' };
+          const soilCols = { top: '#5c3c24', left: '#4a2f1c', right: '#3b2415' };
+          const leafCols = lit ? { top: '#4ade80', left: '#22c55e', right: '#16a34a' } : { top: '#2b8a4e', left: '#1f6e3c', right: '#16542d' };
+          drawIsoBox(c, x, y, z, 0.28, 0.72, 0.28, 0.72, 0, 0.34, m, potCols);
+          drawIsoBox(c, x, y, z, 0.22, 0.78, 0.22, 0.78, 0.34, 0.46, m, potCols);
+          drawIsoBox(c, x, y, z, 0.28, 0.72, 0.28, 0.72, 0.44, 0.48, m, soilCols);
+          drawIsoBox(c, x, y, z, 0.30, 0.70, 0.30, 0.70, 0.48, 0.84, m, leafCols);
+          drawIsoBox(c, x, y, z, 0.38, 0.62, 0.38, 0.62, 0.84, 0.98, m, leafCols);
+          drawWarmTint();
+          c.restore();
+          return;
+        }
+
+        // 11. BLOQUES CÚBICOS ESTÁNDAR (1..11)
+        const polys = getCubePolygons(x, y, z, m);
+        let topPoly = polys.top, leftPoly = polys.left, rightPoly = polys.right;
+
+        // Onda suave en bloques de agua
+        if (def.water) {
+          const wave = Math.sin(state.time * 2.6 + x * 0.8 + y * 0.8) * 1.6 * m.z;
+          const drop = 4.5 * m.z + wave;
+          topPoly = topPoly.map(pt => ({ x: pt.x, y: pt.y + drop }));
+          leftPoly = [
+            { x: leftPoly[0].x, y: leftPoly[0].y + drop },
+            { x: leftPoly[1].x, y: leftPoly[1].y + drop },
+            leftPoly[2], leftPoly[3]
+          ];
+          rightPoly = [
+            { x: rightPoly[0].x, y: rightPoly[0].y + drop },
+            { x: rightPoly[1].x, y: rightPoly[1].y + drop },
+            rightPoly[2], rightPoly[3]
+          ];
+        }
+
+        const stroke = def.glass ? 'rgba(255,255,255,0.55)' : 'rgba(15, 23, 42, 0.13)';
+        drawPoly(c, leftPoly, def.left, stroke, 0.9);
+        drawPoly(c, rightPoly, def.right, stroke, 0.9);
+        drawPoly(c, topPoly, def.top, stroke, 0.9);
+
+        // Detalle de pasto colgando
+        if (def.grassEdge) {
+          const edgeH = 5.5 * m.z;
+          drawPoly(c, [
+            leftPoly[0], leftPoly[1],
+            { x: leftPoly[1].x, y: leftPoly[1].y + edgeH },
+            { x: leftPoly[0].x, y: leftPoly[0].y + edgeH }
+          ], def.grassEdge);
+          drawPoly(c, [
+            rightPoly[0], rightPoly[1],
+            { x: rightPoly[1].x, y: rightPoly[1].y + edgeH },
+            { x: rightPoly[0].x, y: rightPoly[0].y + edgeH }
+          ], '#3f913d');
+        }
+
+        // Brillo de vidrio
+        if (def.glass) {
+          c.strokeStyle = 'rgba(255,255,255,0.65)';
+          c.lineWidth = 1.6 * m.z;
+          c.beginPath();
+          c.moveTo(topPoly[3].x + 5 * m.z, topPoly[3].y + 1 * m.z);
+          c.lineTo(topPoly[0].x + 3 * m.z, topPoly[0].y + 5 * m.z);
+          c.stroke();
+        }
+
+        // Resplandor de farol
+        if (def.lantern) {
+          const cx = polys.p.x;
+          const cy = polys.p.y + m.tileH * 0.5 - m.blockH * 0.5;
+          const glowR = (isNight ? 62 : 22) * m.z;
+          const grad = c.createRadialGradient(cx, cy, 2, cx, cy, glowR);
+          grad.addColorStop(0, isNight ? 'rgba(254, 240, 138, 0.9)' : 'rgba(254, 240, 138, 0.3)');
+          grad.addColorStop(0.45, isNight ? 'rgba(251, 191, 36, 0.32)' : 'rgba(250, 204, 21, 0.08)');
+          grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          c.fillStyle = grad;
+          c.beginPath(); c.arc(cx, cy, glowR, 0, Math.PI * 2); c.fill();
+        }
+
+        // Sombra nocturna modulada por luz cálida de faroles vecinos
+        if (isNight && !def.lantern && !isPreview) {
+          const shadowScale = Math.max(0.08, 1 - warmLight * 0.92);
+          drawPoly(c, leftPoly, `rgba(15, 23, 42, ${(0.26 * shadowScale).toFixed(3)})`);
+          drawPoly(c, rightPoly, `rgba(15, 23, 42, ${(0.34 * shadowScale).toFixed(3)})`);
+          drawPoly(c, topPoly, `rgba(15, 23, 42, ${(0.18 * shadowScale).toFixed(3)})`);
+
+          if (warmLight > 0.04) {
+            drawPoly(c, topPoly, `rgba(255, 214, 102, ${(warmLight * 0.30).toFixed(3)})`);
+            drawPoly(c, leftPoly, `rgba(255, 196, 82, ${(warmLight * 0.22).toFixed(3)})`);
+            drawPoly(c, rightPoly, `rgba(251, 178, 66, ${(warmLight * 0.18).toFixed(3)})`);
+          }
+        }
+
+        c.restore();
+      }
+
+      // =========================================================================
+      // 9. OBJETOS INTERACTIVOS (PLATITO, CAMITA, OVILLO) Y GATITOS + BFS
+      // =========================================================================
+      function isPassableForCat(x, y, z) {
+        const b = getBlock(x, y, z);
+        if (b === 0) return true;
+        if (b === 12 || b === 19) return true; // Flores y Alfombra
+        if (b === 13) {
+          const m = getMeta(x, y, z);
+          return !!(m && m.open);
+        }
+        return false;
+      }
+
+      function getWalkHeightAt(x, y) {
+        if (x < 0 || x >= GRID_X || y < 0 || y >= GRID_Y) return -1;
+        for (let z = GRID_Z - 1; z >= 0; z--) {
+          const b = getBlock(x, y, z);
+          if (b === 0) continue;
+          if (isPassableForCat(x, y, z)) continue;
+          const def = BLOCK_MAP[b];
+          if (def.water || def.fence || def.chimney || def.table || def.chair || def.bookshelf || def.plant) return -1;
+          return z + 1 < GRID_Z ? z + 1 : -1;
+        }
+        return 0;
+      }
+
+      function placeCatsSafely() {
+        state.cats.forEach((cat, idx) => {
+          const startX = idx === 0 ? 7 : 4;
+          const startY = 9;
+          let found = false;
+          for (let r = 0; r < 8 && !found; r++) {
+            for (let dx = -r; dx <= r && !found; dx++) {
+              for (let dy = -r; dy <= r && !found; dy++) {
+                const cx = Math.max(0, Math.min(GRID_X - 1, startX + dx));
+                const cy = Math.max(0, Math.min(GRID_Y - 1, startY + dy));
+                const h = getWalkHeightAt(cx, cy);
+                if (h >= 0) {
+                  cat.x = cat.tx = cx;
+                  cat.y = cat.ty = cy;
+                  cat.z = cat.tz = h;
+                  cat.path = [];
+                  cat.state = 'idle';
+                  found = true;
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function findPathBFS(sx, sy, tx, ty) {
+        const startH = getWalkHeightAt(sx, sy);
+        const goalH = getWalkHeightAt(tx, ty);
+        if (startH < 0 || goalH < 0) return null;
+
+        const q = [[sx, sy, startH]];
+        const cameFrom = new Map();
+        const key = (x, y) => `${x},${y}`;
+        cameFrom.set(key(sx, sy), null);
+
+        while (q.length) {
+          const [cx, cy, cz] = q.shift();
+          if (cx === tx && cy === ty) {
+            const path = [];
+            let cur = [cx, cy];
+            while (cur) {
+              path.push(cur);
+              cur = cameFrom.get(key(cur[0], cur[1]));
+            }
+            path.reverse();
+            path.shift();
+            return path;
+          }
+          const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (const [dx, dy] of dirs) {
+            const nx = cx + dx, ny = cy + dy;
+            if (nx < 0 || nx >= GRID_X || ny < 0 || ny >= GRID_Y) continue;
+            const nk = key(nx, ny);
+            if (cameFrom.has(nk)) continue;
+            const nh = getWalkHeightAt(nx, ny);
+            if (nh < 0 || Math.abs(nh - cz) > 1) continue;
+            cameFrom.set(nk, [cx, cy]);
+            q.push([nx, ny, nh]);
+          }
+        }
+        return null;
+      }
+
+      function summonCatsToBowl() {
+        if (!state.bowl || state.bowl.food <= 0) return;
+        state.cats.forEach((cat, idx) => {
+          if (idx === 0 && !state.showCat) return;
+          if (idx === 1 && !state.showCat2) return;
+          const path = findPathBFS(Math.round(cat.x), Math.round(cat.y), state.bowl.x, state.bowl.y);
+          if (path) {
+            cat.path = path;
+            cat.state = 'gotoBowl';
+            cat.emote = '♪';
+            cat.emoteTimer = 1.6;
+          } else {
+            cat.emote = '?';
+            cat.emoteTimer = 2.0;
+          }
+        });
+      }
+
+      function spawnParticle(x, y, z, text, color, vy = 16, life = 1.1) {
+        state.particles.push({ x, y, z, text, color, vy, life, maxLife: life, vx: (Math.random() - 0.5) * 10 });
+      }
+
+      function updateCats(dt) {
+        state.cats.forEach((cat, idx) => {
+          if (idx === 0 && !state.showCat) return;
+          if (idx === 1 && !state.showCat2) return;
+
+          cat.colorIdx = idx === 0 ? state.catColorIndex : state.cat2ColorIndex;
+          cat.blinkTimer -= dt;
+          if (cat.blinkTimer < -0.14) cat.blinkTimer = 2.2 + Math.random() * 3.5;
+          if (cat.emoteTimer > 0) cat.emoteTimer -= dt;
+
+          // Ajustar altura si el terreno debajo cambió
+          const groundH = getWalkHeightAt(Math.round(cat.x), Math.round(cat.y));
+          if (groundH >= 0 && Math.abs(cat.z - groundH) > 0.05 && cat.state !== 'walk' && cat.state !== 'gotoBowl' && cat.state !== 'gotoBed') {
+            cat.z += (groundH - cat.z) * Math.min(1, dt * 10);
+          }
+
+          // Movimiento hacia el siguiente paso
+          if (cat.state === 'walk' || cat.state === 'gotoBowl' || cat.state === 'gotoBed') {
+            const speed = cat.state === 'gotoBowl' ? 2.7 : 1.55;
+            const dx = cat.tx - cat.x;
+            const dy = cat.ty - cat.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 0.06) {
+              cat.x = cat.tx; cat.y = cat.ty; cat.z = cat.tz;
+              cat.hop = 0;
+
+              // Huellitas en la nieve
+              const below = getBlock(Math.round(cat.x), Math.round(cat.y), Math.max(0, Math.round(cat.z) - 1));
+              if (below === 11 || state.snowing) {
+                state.pawprints.push({ x: cat.x, y: cat.y, z: cat.z, dx: cat.dirX, dy: cat.dirY, age: 0, maxAge: 15 });
+                if (state.pawprints.length > 60) state.pawprints.shift();
+              }
+
+              // Empujar ovillo de lana si pasa por encima
+              if (state.yarn && Math.hypot(state.yarn.x - cat.x, state.yarn.y - cat.y) < 0.7) {
+                state.yarn.vx = cat.dirX * 2.4 + (Math.random() - 0.5) * 0.6;
+                state.yarn.vy = cat.dirY * 2.4 + (Math.random() - 0.5) * 0.6;
+                playSound('click');
+              }
+
+              if (cat.path.length > 0) {
+                const [nx, ny] = cat.path.shift();
+                const nh = getWalkHeightAt(nx, ny);
+                if (nh >= 0 && Math.abs(nh - cat.z) <= 1) {
+                  cat.dirX = nx - cat.x;
+                  cat.dirY = ny - cat.y;
+                  cat.tx = nx; cat.ty = ny; cat.tz = nh;
+                } else {
+                  cat.path = [];
+                  cat.state = 'idle';
+                }
+              } else {
+                if (cat.state === 'gotoBowl' && state.bowl && state.bowl.food > 0) {
+                  cat.state = 'eat';
+                  cat.timer = 0.35;
+                } else if (cat.state === 'gotoBed' && state.bed) {
+                  cat.state = 'sleep';
+                  cat.timer = 7 + Math.random() * 5;
+                } else {
+                  cat.state = Math.random() < 0.4 ? 'sit' : 'idle';
+                  cat.timer = 1.6 + Math.random() * 2.8;
+                }
+              }
+            } else {
+              const step = Math.min(dist, speed * dt);
+              cat.x += (dx / dist) * step;
+              cat.y += (dy / dist) * step;
+              cat.z += (cat.tz - cat.z) * Math.min(1, dt * 8);
+              cat.hop = Math.abs(Math.sin(state.time * (cat.state === 'gotoBowl' ? 14 : 9))) * 4.5;
+            }
+            return;
+          }
+
+          // Comiendo del platito
+          if (cat.state === 'eat') {
+            if (!state.bowl || state.bowl.food <= 0) {
+              cat.state = 'sit';
+              cat.timer = 2.0;
+              return;
+            }
+            cat.timer -= dt;
+            if (cat.timer <= 0) {
+              cat.timer = 0.42;
+              state.bowl.food = Math.max(0, state.bowl.food - 12);
+              playSound('eat');
+              spawnParticle(cat.x, cat.y, cat.z + 0.6, Math.random() < 0.45 ? '❤' : '•', Math.random() < 0.45 ? '#fb7185' : '#d97706');
+              if (state.bowl.food <= 0) {
+                cat.emote = '❤';
+                cat.emoteTimer = 1.8;
+                cat.state = 'sit';
+                cat.timer = 2.5;
+              }
+            }
+            return;
+          }
+
+          // Durmiendo
+          if (cat.state === 'sleep') {
+            cat.timer -= dt;
+            if (Math.random() < dt * 0.9) {
+              spawnParticle(cat.x, cat.y, cat.z + 0.7, 'zZz', '#cbd5e1', 12, 1.4);
+            }
+            if (cat.timer <= 0) {
+              cat.state = 'idle';
+              cat.timer = 1.5;
+            }
+            return;
+          }
+
+          // Idle / Sit -> decidir nueva acción
+          cat.timer -= dt;
+          if (cat.timer <= 0) {
+            // Si hay comida, ir a comer
+            if (state.bowl && state.bowl.food > 0 && Math.random() < 0.75) {
+              const p = findPathBFS(Math.round(cat.x), Math.round(cat.y), state.bowl.x, state.bowl.y);
+              if (p && p.length) { cat.path = p; cat.state = 'gotoBowl'; return; }
+            }
+            // Si es de noche y hay camita, ir a dormir
+            if (state.bed && (state.nightMode || Math.random() < 0.25)) {
+              const p = findPathBFS(Math.round(cat.x), Math.round(cat.y), state.bed.x, state.bed.y);
+              if (p && p.length) { cat.path = p; cat.state = 'gotoBed'; return; }
+            }
+            // Dormir espontáneamente de noche
+            if (state.nightMode && Math.random() < 0.35) {
+              cat.state = 'sleep';
+              cat.timer = 5 + Math.random() * 4;
+              return;
+            }
+            // Caminar a una celda vecina o perseguir al otro gatito
+            const cx = Math.round(cat.x), cy = Math.round(cat.y);
+            const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort(() => Math.random() - 0.5);
+            for (const [dx, dy] of dirs) {
+              const nx = cx + dx, ny = cy + dy;
+              const nh = getWalkHeightAt(nx, ny);
+              if (nh >= 0 && Math.abs(nh - cat.z) <= 1) {
+                cat.dirX = dx; cat.dirY = dy;
+                cat.tx = nx; cat.ty = ny; cat.tz = nh;
+                cat.state = 'walk';
+                return;
+              }
+            }
+            cat.timer = 2.0;
+          }
+        });
+      }
+
+      function drawBowl(c, b, m, isNight, alpha) {
+        const p = isoProjectFloat(b.x, b.y, b.z, m);
+        const cx = p.x;
+        const cy = p.y + m.tileH * 0.52;
+        c.save();
+        if (alpha !== undefined) c.globalAlpha = alpha;
+        // Sombra
+        c.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        c.beginPath(); c.ellipse(cx, cy + 2 * m.z, 11 * m.z, 6 * m.z, 0, 0, Math.PI * 2); c.fill();
+        // Cuerpo del cuenco
+        c.fillStyle = isNight ? '#be123c' : '#fb7185';
+        c.beginPath(); c.ellipse(cx, cy, 10 * m.z, 5.5 * m.z, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffe4e6';
+        c.beginPath(); c.ellipse(cx, cy - 2.5 * m.z, 9 * m.z, 4.5 * m.z, 0, 0, Math.PI * 2); c.fill();
+        // Croquetas si tiene comida
+        if (b.food > 0) {
+          c.fillStyle = '#92400e';
+          const count = Math.ceil((b.food / 100) * 6);
+          for (let i = 0; i < count; i++) {
+            const ang = (i / 6) * Math.PI * 2;
+            c.beginPath();
+            c.arc(cx + Math.cos(ang) * 3.5 * m.z, cy - 2.5 * m.z + Math.sin(ang) * 1.6 * m.z, 1.8 * m.z, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+        c.restore();
+      }
+
+      function drawBed(c, b, m, isNight, alpha) {
+        const p = isoProjectFloat(b.x, b.y, b.z, m);
+        const cx = p.x;
+        const cy = p.y + m.tileH * 0.5;
+        c.save();
+        if (alpha !== undefined) c.globalAlpha = alpha;
+        c.fillStyle = 'rgba(15, 23, 42, 0.2)';
+        c.beginPath(); c.ellipse(cx, cy + 3 * m.z, 15 * m.z, 8.5 * m.z, 0, 0, Math.PI * 2); c.fill();
+        // Borde mullido
+        c.fillStyle = isNight ? '#4c1d95' : '#8b5cf6';
+        c.beginPath(); c.ellipse(cx, cy, 14 * m.z, 8 * m.z, 0, 0, Math.PI * 2); c.fill();
+        // Almohadón interno
+        c.fillStyle = isNight ? '#ddd6fe' : '#fef3c7';
+        c.beginPath(); c.ellipse(cx, cy - 1.5 * m.z, 10 * m.z, 5.2 * m.z, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+
+      function drawYarn(c, yObj, m, isNight, alpha) {
+        const p = isoProjectFloat(yObj.x, yObj.y, yObj.z, m);
+        const cx = p.x;
+        const cy = p.y + m.tileH * 0.45 - 5 * m.z;
+        c.save();
+        if (alpha !== undefined) c.globalAlpha = alpha;
+        c.fillStyle = 'rgba(15, 23, 42, 0.2)';
+        c.beginPath(); c.ellipse(cx, cy + 6 * m.z, 7 * m.z, 3.8 * m.z, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = isNight ? '#db2777' : '#f472b6';
+        c.beginPath(); c.arc(cx, cy, 6.2 * m.z, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.55)';
+        c.lineWidth = 1.2 * m.z;
+        c.beginPath();
+        c.arc(cx, cy, 4.4 * m.z, yObj.roll, yObj.roll + 2.2);
+        c.stroke();
+        c.restore();
+      }
+
+      function drawCat(c, cat, m, isNight, recordHitbox) {
+        const pal = CAT_PALETTES[cat.colorIdx] || CAT_PALETTES[0];
+        const p = isoProjectFloat(cat.x, cat.y, cat.z, m);
+        const cx = p.x;
+        const cy = p.y + m.tileH * 0.46 - cat.hop * m.z;
+        const s = m.z;
+
+        c.save();
+        // Sombra en el piso
+        c.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        c.beginPath();
+        c.ellipse(p.x, p.y + m.tileH * 0.5, 10 * s, 5.2 * s, 0, 0, Math.PI * 2);
+        c.fill();
+
+        const isSleeping = cat.state === 'sleep';
+        const isSitting = cat.state === 'sit' || cat.state === 'eat';
+        const tailSwing = Math.sin(state.time * 5 + cat.id) * 5 * s;
+
+        // Cola
+        c.strokeStyle = pal.shade;
+        c.lineWidth = 3.2 * s;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(cx - 7 * s, cy - 4 * s);
+        c.quadraticCurveTo(cx - 14 * s, cy - 12 * s + tailSwing * 0.4, cx - 10 * s + tailSwing * 0.5, cy - 17 * s);
+        c.stroke();
+
+        // Cuerpo
+        c.fillStyle = pal.body;
+        c.beginPath();
+        if (isSleeping) {
+          c.ellipse(cx, cy - 3.5 * s, 10.5 * s, 6.5 * s, 0, 0, Math.PI * 2);
+        } else if (isSitting) {
+          c.ellipse(cx, cy - 7 * s, 8 * s, 8.5 * s, 0, 0, Math.PI * 2);
+        } else {
+          c.ellipse(cx, cy - 6.5 * s, 9.5 * s, 6.8 * s, 0, 0, Math.PI * 2);
+        }
+        c.fill();
+
+        // Mancha calicó
+        if (pal.patch) {
+          c.fillStyle = pal.patch;
+          c.beginPath(); c.arc(cx - 3 * s, cy - 7 * s, 3.8 * s, 0, Math.PI * 2); c.fill();
+          if (pal.patch2) {
+            c.fillStyle = pal.patch2;
+            c.beginPath(); c.arc(cx + 4 * s, cy - 5 * s, 3 * s, 0, Math.PI * 2); c.fill();
+          }
+        }
+
+        // Cabeza
+        const headY = isSleeping ? cy - 5 * s : (cat.state === 'eat' ? cy - 8 * s : cy - 14 * s);
+        const headX = isSleeping ? cx + 5 * s : cx + 3.5 * s;
+
+        // Orejas
+        c.fillStyle = pal.body;
+        c.beginPath();
+        c.moveTo(headX - 6 * s, headY - 3 * s);
+        c.lineTo(headX - 4 * s, headY - 11 * s);
+        c.lineTo(headX - 0.5 * s, headY - 5 * s);
+        c.closePath();
+        c.fill();
+
+        c.beginPath();
+        c.moveTo(headX + 6 * s, headY - 3 * s);
+        c.lineTo(headX + 4 * s, headY - 11 * s);
+        c.lineTo(headX + 0.5 * s, headY - 5 * s);
+        c.closePath();
+        c.fill();
+
+        c.fillStyle = pal.ear;
+        c.beginPath(); c.arc(headX - 3.6 * s, headY - 6.5 * s, 1.5 * s, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(headX + 3.6 * s, headY - 6.5 * s, 1.5 * s, 0, Math.PI * 2); c.fill();
+
+        // Carita
+        c.fillStyle = pal.body;
+        c.beginPath(); c.arc(headX, headY, 6.8 * s, 0, Math.PI * 2); c.fill();
+
+        // Ojos
+        const blinking = cat.blinkTimer < 0 || isSleeping;
+        if (blinking) {
+          c.strokeStyle = '#1e293b';
+          c.lineWidth = 1.3 * s;
+          c.beginPath();
+          c.moveTo(headX - 3.8 * s, headY - 0.5 * s); c.lineTo(headX - 1.2 * s, headY - 0.5 * s);
+          c.moveTo(headX + 1.2 * s, headY - 0.5 * s); c.lineTo(headX + 3.8 * s, headY - 0.5 * s);
+          c.stroke();
+        } else {
+          c.fillStyle = '#0f172a';
+          c.beginPath(); c.arc(headX - 2.5 * s, headY - 0.8 * s, 1.45 * s, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(headX + 2.5 * s, headY - 0.8 * s, 1.45 * s, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ffffff';
+          c.beginPath(); c.arc(headX - 2.1 * s, headY - 1.3 * s, 0.5 * s, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(headX + 2.9 * s, headY - 1.3 * s, 0.5 * s, 0, Math.PI * 2); c.fill();
+        }
+
+        // Naricita
+        c.fillStyle = '#f472b6';
+        c.beginPath(); c.arc(headX, headY + 1.4 * s, 1.1 * s, 0, Math.PI * 2); c.fill();
+
+        // Emote sobre la cabeza
+        if (cat.emote && cat.emoteTimer > 0) {
+          c.font = `700 ${Math.round(13 * s)}px Inter, sans-serif`;
+          c.textAlign = 'center';
+          c.fillStyle = cat.emote === '❤' ? '#fb7185' : '#facc15';
+          c.fillText(cat.emote, headX, headY - 13 * s);
+        }
+
+        if (recordHitbox) {
+          cat.screenBox = { x: cx - 16 * s, y: headY - 14 * s, w: 34 * s, h: 32 * s };
+        }
+        c.restore();
+      }
+
+      // =========================================================================
+      // 10. MOTOR DE RENDERIZADO PRINCIPAL Y LIMPIO (PARA FOTO PNG)
+      // =========================================================================
+      function renderScene(c, w, h, opts) {
+        const m = getMetrics(w, h);
+        const isNight = state.nightMode;
+        const isSnow = state.snowing;
+        const maxLayer = opts.applySlice ? state.maxVisibleLayer : GRID_Z;
+
+        c.clearRect(0, 0, w, h);
+
+        if (opts.drawBg) {
+          drawOpenWorldBackground(c, m, isNight, isSnow);
+        }
+
+        drawParcelBase(c, m, isNight, isSnow, opts.showGrid);
+
+        // Recolectar todos los elementos ordenados por profundidad isométrica (rx + ry, z)
+        const items = [];
+
+        // Bloques
+        for (let x = 0; x < GRID_X; x++) {
+          for (let y = 0; y < GRID_Y; y++) {
+            const [rx, ry] = toViewCoords(x, y);
+            const baseDepth = (rx + ry) * 100;
+            for (let z = 0; z < maxLayer; z++) {
+              const id = state.grid[x][y][z];
+              if (id !== 0) {
+                items.push({ depth: baseDepth + z * 3, type: 'block', x, y, z, id });
+              }
+            }
+          }
+        }
+
+        // Huellitas en la nieve
+        state.pawprints.forEach(pw => {
+          if (pw.z >= maxLayer) return;
+          const [rx, ry] = toViewCoords(pw.x, pw.y);
+          items.push({ depth: (rx + ry) * 100 + pw.z * 3 - 0.5, type: 'paw', data: pw });
+        });
+
+        // Platito, Camita y Ovillo
+        if (state.bowl && state.bowl.z < maxLayer) {
+          const [rx, ry] = toViewCoords(state.bowl.x, state.bowl.y);
+          items.push({ depth: (rx + ry) * 100 + state.bowl.z * 3 + 0.6, type: 'bowl', data: state.bowl });
+        }
+        if (state.bed && state.bed.z < maxLayer) {
+          const [rx, ry] = toViewCoords(state.bed.x, state.bed.y);
+          items.push({ depth: (rx + ry) * 100 + state.bed.z * 3 + 0.5, type: 'bed', data: state.bed });
+        }
+        if (state.yarn && state.yarn.z < maxLayer) {
+          const [rx, ry] = toViewCoords(state.yarn.x, state.yarn.y);
+          items.push({ depth: (rx + ry) * 100 + state.yarn.z * 3 + 0.8, type: 'yarn', data: state.yarn });
+        }
+
+        // Gatitos
+        state.cats.forEach((cat, idx) => {
+          if (idx === 0 && !state.showCat) return;
+          if (idx === 1 && !state.showCat2) return;
+          if (cat.z >= maxLayer) return;
+          const [rx, ry] = toViewCoords(cat.x, cat.y);
+          items.push({ depth: (rx + ry) * 100 + cat.z * 3 + 1.2, type: 'cat', data: cat });
+        });
+
+        items.sort((a, b) => a.depth - b.depth);
+
+        for (const it of items) {
+          if (it.type === 'block') {
+            drawBlock(c, it.x, it.y, it.z, it.id, m, isNight);
+          } else if (it.type === 'paw') {
+            const pw = it.data;
+            const p = isoProjectFloat(pw.x, pw.y, pw.z, m);
+            const a = Math.max(0, 1 - pw.age / pw.maxAge) * 0.55;
+            c.fillStyle = `rgba(100, 149, 237, ${a.toFixed(3)})`;
+            c.beginPath(); c.arc(p.x - 2.5 * m.z, p.y + m.tileH * 0.48, 1.7 * m.z, 0, Math.PI * 2); c.fill();
+            c.beginPath(); c.arc(p.x + 2.5 * m.z, p.y + m.tileH * 0.52, 1.7 * m.z, 0, Math.PI * 2); c.fill();
+          } else if (it.type === 'bowl') {
+            drawBowl(c, it.data, m, isNight);
+          } else if (it.type === 'bed') {
+            drawBed(c, it.data, m, isNight);
+          } else if (it.type === 'yarn') {
+            drawYarn(c, it.data, m, isNight);
+          } else if (it.type === 'cat') {
+            drawCat(c, it.data, m, isNight, opts.recordHitboxes);
+          }
+        }
+
+        // Vista previa de colocación / borrado (solo en modo interactivo)
+        if (opts.showEditorHelpers && state.hover) {
+          const h = state.hover;
+          if (state.tool === 'erase' && h.hit) {
+            const polys = getCubePolygons(h.hit.x, h.hit.y, h.hit.z, m);
+            drawPoly(c, polys.top, 'rgba(239, 68, 68, 0.35)', '#ef4444', 2);
+            drawPoly(c, polys.left, 'rgba(239, 68, 68, 0.28)', '#ef4444', 1.5);
+            drawPoly(c, polys.right, 'rgba(239, 68, 68, 0.28)', '#ef4444', 1.5);
+          } else if (state.tool === 'build' && h.place && h.place.z < maxLayer) {
+            drawBlock(c, h.place.x, h.place.y, h.place.z, state.selectedBlock, m, isNight, 0.52);
+            if (state.symmetry) {
+              const mx = GRID_X - 1 - h.place.x;
+              if (mx !== h.place.x) drawBlock(c, mx, h.place.y, h.place.z, state.selectedBlock, m, isNight, 0.36);
+            }
+          } else if (state.tool === 'bowl' && h.place && h.place.z < maxLayer) {
+            drawBowl(c, { x: h.place.x, y: h.place.y, z: h.place.z, food: 100 }, m, isNight, 0.6);
+          } else if (state.tool === 'bed' && h.place && h.place.z < maxLayer) {
+            drawBed(c, { x: h.place.x, y: h.place.y, z: h.place.z }, m, isNight, 0.6);
+          } else if (state.tool === 'yarn' && h.place && h.place.z < maxLayer) {
+            drawYarn(c, { x: h.place.x, y: h.place.y, z: h.place.z, roll: 0 }, m, isNight, 0.6);
+          }
+        }
+
+        // Fauna ambiental (mariposas de día / luciérnagas de noche)
+        if (!isNight) {
+          state.fauna.butterflies.forEach(bf => {
+            const p = isoProjectFloat(bf.x, bf.y, bf.z, m);
+            const flap = Math.abs(Math.sin(state.time * 14 + bf.phase)) * 4 * m.z;
+            c.fillStyle = bf.col;
+            c.beginPath(); c.ellipse(p.x - flap * 0.7, p.y, flap + 1.5, 2.6 * m.z, -0.3, 0, Math.PI * 2); c.fill();
+            c.beginPath(); c.ellipse(p.x + flap * 0.7, p.y, flap + 1.5, 2.6 * m.z, 0.3, 0, Math.PI * 2); c.fill();
+          });
+        } else {
+          state.fauna.fireflies.forEach(ff => {
+            const p = isoProjectFloat(ff.x, ff.y, ff.z, m);
+            const pulse = 0.4 + 0.6 * Math.sin(state.time * 4 + ff.phase);
+            const g = c.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, 8 * m.z);
+            g.addColorStop(0, `rgba(254, 240, 138, ${pulse.toFixed(2)})`);
+            g.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            c.fillStyle = g;
+            c.beginPath(); c.arc(p.x, p.y, 8 * m.z, 0, Math.PI * 2); c.fill();
+          });
+        }
+
+        // Partículas (humo de chimenea, corazoncitos, zZz)
+        state.particles.forEach(pt => {
+          const p = isoProjectFloat(pt.x, pt.y, pt.z, m);
+          const a = Math.max(0, pt.life / pt.maxLife);
+          c.save();
+          c.globalAlpha = a;
+          if (pt.text === 'smoke') {
+            const rad = (4 + (1 - a) * 10) * m.z;
+            c.fillStyle = isNight ? 'rgba(203, 213, 225, 0.45)' : 'rgba(255, 255, 255, 0.65)';
+            c.beginPath(); c.arc(p.x, p.y, rad, 0, Math.PI * 2); c.fill();
+          } else {
+            c.font = `700 ${Math.round(13 * m.z)}px Inter, sans-serif`;
+            c.textAlign = 'center';
+            c.fillStyle = pt.color;
+            c.fillText(pt.text, p.x, p.y);
+          }
+          c.restore();
+        });
+
+        // Nieve cayendo
+        if (opts.drawSnow && isSnow) {
+          c.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          state.snowflakes.forEach(sf => {
+            const sx = ((sf.x + Math.sin(state.time + sf.drift) * 0.025 + 1) % 1) * w;
+            const sy = sf.y * h;
+            c.beginPath(); c.arc(sx, sy, sf.r, 0, Math.PI * 2); c.fill();
+          });
+        }
+
+        // Firma discreta en Foto PNG
+        if (opts.watermark) {
+          c.save();
+          c.font = '600 13px Fredoka, Inter, sans-serif';
+          c.fillStyle = isNight ? 'rgba(241, 245, 249, 0.72)' : 'rgba(15, 23, 42, 0.58)';
+          c.textAlign = 'right';
+          c.fillText('🧱 Mini Constructor 3D', w - 16, h - 14);
+          c.restore();
+        }
+      }
+
+      // =========================================================================
+      // 11. RAYCASTING ISOMÉTRICO E INTERACCIÓN CON EL TABLERO
+      // =========================================================================
+      function pickCell(sx, sy) {
+        const m = getMetrics(viewW, viewH);
+        const maxLayer = state.maxVisibleLayer;
+
+        // 1. Probar bloques visibles de adelante hacia atrás
+        const candidates = [];
+        for (let x = 0; x < GRID_X; x++) {
+          for (let y = 0; y < GRID_Y; y++) {
+            const [rx, ry] = toViewCoords(x, y);
+            for (let z = 0; z < maxLayer; z++) {
+              if (state.grid[x][y][z] !== 0) {
+                candidates.push({ x, y, z, depth: (rx + ry) * 100 + z * 3 });
+              }
+            }
+          }
+        }
+        candidates.sort((a, b) => b.depth - a.depth);
+
+        for (const c of candidates) {
+          const polys = getCubePolygons(c.x, c.y, c.z, m);
+          if (pointInPoly(sx, sy, polys.top)) {
+            return { hit: c, place: inBounds(c.x, c.y, c.z + 1) ? { x: c.x, y: c.y, z: c.z + 1 } : null };
+          }
+          if (pointInPoly(sx, sy, polys.left)) {
+            const [rx, ry] = toViewCoords(c.x, c.y);
+            const [nx, ny] = fromViewCoords(rx, ry + 1);
+            return { hit: c, place: inBounds(nx, ny, c.z) ? { x: nx, y: ny, z: c.z } : null };
+          }
+          if (pointInPoly(sx, sy, polys.right)) {
+            const [rx, ry] = toViewCoords(c.x, c.y);
+            const [nx, ny] = fromViewCoords(rx + 1, ry);
+            return { hit: c, place: inBounds(nx, ny, c.z) ? { x: nx, y: ny, z: c.z } : null };
+          }
+        }
+
+        // 2. Probar suelo base (z = 0)
+        const dx = (sx - m.originX) / (m.tileW * 0.5);
+        const dy = (sy - m.originY) / (m.tileH * 0.5);
+        const rx = Math.floor((dx + dy) * 0.5);
+        const ry = Math.floor((dy - dx) * 0.5);
+        const [wx, wy] = fromViewCoords(rx, ry);
+        if (inBounds(wx, wy, 0)) {
+          return { hit: null, place: { x: wx, y: wy, z: 0 } };
+        }
+        return null;
+      }
+
+      function floodFill2D(sx, sy, sz, newId) {
+        const targetId = getBlock(sx, sy, sz);
+        if (targetId === newId) return;
+        pushHistory();
+        const q = [[sx, sy]];
+        const seen = new Set([`${sx},${sy}`]);
+        while (q.length) {
+          const [cx, cy] = q.shift();
+          setBlock(cx, cy, sz, newId);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = cx + dx, ny = cy + dy;
+            const k = `${nx},${ny}`;
+            if (inBounds(nx, ny, sz) && !seen.has(k) && getBlock(nx, ny, sz) === targetId) {
+              seen.add(k);
+              q.push([nx, ny]);
+            }
+          }
+        }
+        playSound('place');
+      }
+
+      function handlePrimaryAction(isRightClick) {
+        // Primero verificar si hizo clic en un gatito (solo clic izquierdo)
+        if (!isRightClick) {
+          for (let i = 0; i < state.cats.length; i++) {
+            const cat = state.cats[i];
+            if (i === 0 && !state.showCat) continue;
+            if (i === 1 && !state.showCat2) continue;
+            if (cat.screenBox) {
+              const b = cat.screenBox;
+              const px = state.pointer.screenX, py = state.pointer.screenY;
+              if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) {
+                playSound('meow');
+                cat.hop = 9;
+                cat.emote = '❤';
+                cat.emoteTimer = 1.6;
+                spawnParticle(cat.x, cat.y, cat.z + 0.9, '❤', '#fb7185');
+                spawnParticle(cat.x + 0.2, cat.y - 0.2, cat.z + 1.0, '❤', '#f472b6');
+                return;
+              }
+            }
+          }
+        }
+
+        const pick = state.hover;
+        if (!pick) return;
+
+        // Clic derecho o herramienta Borrar
+        if (isRightClick || state.tool === 'erase') {
+          if (state.bowl && pick.hit && state.bowl.x === pick.hit.x && state.bowl.y === pick.hit.y && state.bowl.z === pick.hit.z + 1) {
+            pushHistory(); state.bowl = null; playSound('erase'); return;
+          }
+          if (pick.hit) {
+            pushHistory();
+            setBlock(pick.hit.x, pick.hit.y, pick.hit.z, 0);
+            if (state.symmetry) {
+              const mx = GRID_X - 1 - pick.hit.x;
+              if (mx !== pick.hit.x) setBlock(mx, pick.hit.y, pick.hit.z, 0);
+            }
+            playSound('erase');
+          }
+          return;
+        }
+
+        // Abrir/cerrar puerta al hacer clic izquierdo sobre ella
+        if (state.tool === 'build' && pick.hit && getBlock(pick.hit.x, pick.hit.y, pick.hit.z) === 13) {
+          const meta = getMeta(pick.hit.x, pick.hit.y, pick.hit.z) || { open: false, openAnim: 0, rot: 0 };
+          meta.open = !meta.open;
+          state.meta[metaKey(pick.hit.x, pick.hit.y, pick.hit.z)] = meta;
+          playSound('door');
+          return;
+        }
+
+        // Rellenar platito si hace clic sobre el platito vacío
+        if (state.bowl && pick.place && state.bowl.x === pick.place.x && state.bowl.y === pick.place.y && state.bowl.z === pick.place.z) {
+          state.bowl.food = 100;
+          playSound('place');
+          showToast('🥣 ¡Platito rellenado! Llamando al gatito...');
+          summonCatsToBowl();
+          return;
+        }
+
+        // Empujar ovillo de lana si hace clic sobre él
+        if (state.yarn && pick.place && Math.hypot(state.yarn.x - pick.place.x, state.yarn.y - pick.place.y) < 0.85) {
+          state.yarn.vx = (Math.random() - 0.5) * 4;
+          state.yarn.vy = (Math.random() - 0.5) * 4;
+          playSound('click');
+          return;
+        }
+
+        // Herramienta Cuentagotas
+        if (state.tool === 'eyedropper' && pick.hit) {
+          const id = getBlock(pick.hit.x, pick.hit.y, pick.hit.z);
+          if (id) {
+            selectBlock(id);
+            showToast(`💉 Copiado: ${BLOCK_MAP[id].name}`);
+          }
+          return;
+        }
+
+        // Herramienta Balde de relleno 2D
+        if (state.tool === 'fill' && pick.hit) {
+          floodFill2D(pick.hit.x, pick.hit.y, pick.hit.z, state.selectedBlock);
+          return;
+        }
+
+        // Colocar Platito / Camita / Ovillo
+        if (state.tool === 'bowl' && pick.place && pick.place.z < state.maxVisibleLayer) {
+          pushHistory();
+          state.bowl = { x: pick.place.x, y: pick.place.y, z: pick.place.z, food: 100 };
+          playSound('place');
+          showToast('🥣 Platito colocado');
+          summonCatsToBowl();
+          return;
+        }
+        if (state.tool === 'bed' && pick.place && pick.place.z < state.maxVisibleLayer) {
+          pushHistory();
+          state.bed = { x: pick.place.x, y: pick.place.y, z: pick.place.z };
+          playSound('place');
+          showToast('🛏️ Camita colocada');
+          return;
+        }
+        if (state.tool === 'yarn' && pick.place && pick.place.z < state.maxVisibleLayer) {
+          pushHistory();
+          state.yarn = { x: pick.place.x, y: pick.place.y, z: pick.place.z, vx: 1.5, vy: 0.8, roll: 0 };
+          playSound('place');
+          showToast('🧶 Ovillo de lana listo');
+          return;
+        }
+
+        // Construir bloque normal
+        if (state.tool === 'build' && pick.place && pick.place.z < state.maxVisibleLayer) {
+          pushHistory();
+          setBlock(pick.place.x, pick.place.y, pick.place.z, state.selectedBlock);
+          if (state.symmetry) {
+            const mx = GRID_X - 1 - pick.place.x;
+            if (mx !== pick.place.x) setBlock(mx, pick.place.y, pick.place.z, state.selectedBlock);
+          }
+          playSound('place');
+        }
+      }
+
+      // =========================================================================
+      // 12. ACTUALIZACIÓN CONTINUA (FÍSICA, PARTÍCULAS, FAUNA, PUERTAS)
+      // =========================================================================
+      function updateSimulation(dt) {
+        state.time += dt;
+
+        // Animar puertas
+        for (const k in state.meta) {
+          const m = state.meta[k];
+          if (m.open !== undefined) {
+            const target = m.open ? 1 : 0;
+            m.openAnim = (m.openAnim || 0) + (target - (m.openAnim || 0)) * Math.min(1, dt * 10);
+          }
+        }
+
+        // Humo de chimeneas
+        if (Math.random() < dt * 4.5) {
+          for (let x = 0; x < GRID_X; x++) {
+            for (let y = 0; y < GRID_Y; y++) {
+              for (let z = 0; z < state.maxVisibleLayer; z++) {
+                if (state.grid[x][y][z] === 16 && getBlock(x, y, z + 1) === 0) {
+                  if (Math.random() < 0.35) {
+                    spawnParticle(x + (Math.random() - 0.5) * 0.25, y + (Math.random() - 0.5) * 0.25, z + 1.05, 'smoke', '#ffffff', 0.9, 2.2);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Física del ovillo de lana
+        if (state.yarn) {
+          const yObj = state.yarn;
+          if (Math.abs(yObj.vx) > 0.02 || Math.abs(yObj.vy) > 0.02) {
+            const nx = yObj.x + yObj.vx * dt;
+            const ny = yObj.y + yObj.vy * dt;
+            const nh = getWalkHeightAt(Math.round(nx), Math.round(ny));
+            if (nh >= 0 && Math.abs(nh - yObj.z) <= 1) {
+              yObj.x = nx; yObj.y = ny; yObj.z = nh;
+              yObj.roll += Math.hypot(yObj.vx, yObj.vy) * dt * 3;
+            } else {
+              yObj.vx *= -0.5;
+              yObj.vy *= -0.5;
+            }
+            yObj.vx *= Math.pow(0.25, dt);
+            yObj.vy *= Math.pow(0.25, dt);
+          }
+        }
+
+        // Huellitas en la nieve
+        for (let i = state.pawprints.length - 1; i >= 0; i--) {
+          state.pawprints[i].age += dt;
+          if (state.pawprints[i].age >= state.pawprints[i].maxAge) state.pawprints.splice(i, 1);
+        }
+
+        // Partículas
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.life -= dt;
+          pt.z += (pt.text === 'smoke' ? 0.55 : 0.75) * dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Nieve
+        if (state.snowing) {
+          state.snowflakes.forEach(sf => {
+            sf.y += sf.speedY * dt;
+            if (sf.y > 1) { sf.y = -0.02; sf.x = Math.random(); }
+          });
+        }
+
+        // Fauna ambiental
+        if (state.fauna.butterflies.length < 4) {
+          state.fauna.butterflies.push({
+            x: 2 + Math.random() * 10, y: 2 + Math.random() * 10, z: 2 + Math.random() * 2,
+            phase: Math.random() * 6, col: ['#f472b6', '#facc15', '#38bdf8', '#c084fc'][state.fauna.butterflies.length % 4]
+          });
+        }
+        state.fauna.butterflies.forEach(bf => {
+          bf.x += Math.sin(state.time * 0.8 + bf.phase) * dt * 0.9;
+          bf.y += Math.cos(state.time * 0.7 + bf.phase) * dt * 0.9;
+          bf.z = 2.2 + Math.sin(state.time * 2 + bf.phase) * 0.5;
+        });
+
+        if (state.fauna.fireflies.length < 10) {
+          state.fauna.fireflies.push({
+            x: 1 + Math.random() * 12, y: 1 + Math.random() * 12, z: 1.5 + Math.random() * 3,
+            phase: Math.random() * 6
+          });
+        }
+        state.fauna.fireflies.forEach(ff => {
+          ff.x += Math.sin(state.time * 0.6 + ff.phase) * dt * 0.5;
+          ff.y += Math.cos(state.time * 0.5 + ff.phase) * dt * 0.5;
+        });
+
+        updateCats(dt);
+      }
+
+      // =========================================================================
+      // 13. GUARDAR / CARGAR PARTIDAS (LOCALSTORAGE + FALLBACK EN MEMORIA + JSON)
+      // =========================================================================
+      function readSaves() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.memorySaves = parsed;
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return state.memorySaves;
+      }
+
+      function writeSaves(list) {
+        state.memorySaves = list;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function serializeWorld() {
+        const blocks = [];
+        for (let x = 0; x < GRID_X; x++) {
+          for (let y = 0; y < GRID_Y; y++) {
+            for (let z = 0; z < GRID_Z; z++) {
+              const id = state.grid[x][y][z];
+              if (id !== 0) blocks.push([x, y, z, id]);
+            }
+          }
+        }
+        return {
+          v: 4,
+          blocks,
+          meta: cloneMeta(state.meta),
+          rot: state.rot,
+          zoom: state.zoom,
+          panX: state.panX,
+          panY: state.panY,
+          nightMode: state.nightMode,
+          snowing: state.snowing,
+          showCat: state.showCat,
+          showCat2: state.showCat2,
+          catColorIndex: state.catColorIndex,
+          bowl: state.bowl,
+          bed: state.bed,
+          yarn: state.yarn
+        };
+      }
+
+      function deserializeWorld(data) {
+        if (!data || !Array.isArray(data.blocks)) return false;
+        pushHistory();
+        state.grid = createEmptyGrid();
+        state.meta = data.meta ? cloneMeta(data.meta) : {};
+        for (const [x, y, z, id] of data.blocks) {
+          if (inBounds(x, y, z)) state.grid[x][y][z] = id;
+        }
+        if (typeof data.rot === 'number') state.rot = data.rot;
+        if (typeof data.zoom === 'number') state.zoom = data.zoom;
+        if (typeof data.panX === 'number') state.panX = data.panX;
+        if (typeof data.panY === 'number') state.panY = data.panY;
+        state.nightMode = !!data.nightMode;
+        state.snowing = !!data.snowing;
+        state.showCat = data.showCat !== undefined ? !!data.showCat : true;
+        state.showCat2 = !!data.showCat2;
+        if (typeof data.catColorIndex === 'number') state.catColorIndex = data.catColorIndex;
+        state.bowl = data.bowl || null;
+        state.bed = data.bed || null;
+        state.yarn = data.yarn || null;
+        state.pawprints = [];
+        state.lightDirty = true;
+        placeCatsSafely();
+        syncUIState();
+        return true;
+      }
+
+      function captureThumbnail() {
+        const off = document.createElement('canvas');
+        off.width = 180;
+        off.height = 112;
+        const octx = off.getContext('2d');
+        renderScene(octx, off.width, off.height, {
+          drawBg: true, showGrid: false, drawSnow: state.snowing,
+          applySlice: false, showEditorHelpers: false, recordHitboxes: false, watermark: false
+        });
+        try { return off.toDataURL('image/jpeg', 0.72); } catch (e) { return ''; }
+      }
+
+      function renderSavesList() {
+        const listEl = document.getElementById('savesList');
+        if (!listEl) return;
+        const saves = readSaves();
+        if (!saves.length) {
+          listEl.innerHTML = '<div style="text-align:center;padding:18px;color:var(--text-muted);font-size:13px;">Todavía no guardaste ninguna partida. ¡Escribí un nombre arriba y guardá tu diorama!</div>';
+          return;
+        }
+        listEl.innerHTML = '';
+        saves.forEach(sv => {
+          const item = document.createElement('div');
+          item.className = 'save-item';
+          item.innerHTML = `
+            <img class="save-thumb" src="${sv.thumb || ''}" alt="" />
+            <div class="save-info">
+              <div class="save-name">${sv.name}</div>
+              <div class="save-meta">${sv.date} · ${sv.count} bloques ${sv.data.nightMode ? '🌙' : '☀️'}${sv.data.snowing ? '❄️' : ''}</div>
+            </div>
+            <div class="save-actions">
+              <button class="btn active" data-act="load">Cargar</button>
+              <button class="btn" data-act="update" title="Sobrescribir con el tablero actual">Actualizar</button>
+              <button class="btn" data-act="delete">${state.pendingDeleteId === sv.id ? '¿Confirmar?' : '🗑️'}</button>
+            </div>
+          `;
+          item.querySelector('[data-act="load"]').addEventListener('click', () => {
+            if (deserializeWorld(sv.data)) {
+              state.currentSaveId = sv.id;
+              closeAllModals();
+              showToast(`📂 Partida "${sv.name}" cargada`);
+            }
+          });
+          item.querySelector('[data-act="update"]').addEventListener('click', () => {
+            sv.data = serializeWorld();
+            sv.count = sv.data.blocks.length;
+            sv.date = new Date().toLocaleDateString('es-AR');
+            sv.thumb = captureThumbnail();
+            writeSaves(saves);
+            renderSavesList();
+            showToast(`💾 "${sv.name}" actualizada`);
+          });
+          item.querySelector('[data-act="delete"]').addEventListener('click', () => {
+            if (state.pendingDeleteId !== sv.id) {
+              state.pendingDeleteId = sv.id;
+              renderSavesList();
+            } else {
+              state.pendingDeleteId = null;
+              writeSaves(saves.filter(x => x.id !== sv.id));
+              renderSavesList();
+              showToast('🗑️ Partida eliminada');
+            }
+          });
+          listEl.appendChild(item);
+        });
+      }
+
+      function saveNewSlot(customName) {
+        const saves = readSaves();
+        const data = serializeWorld();
+        const name = (customName || '').trim() || `Mi Diorama #${saves.length + 1}`;
+        const slot = {
+          id: 'sv_' + Date.now(),
+          name,
+          date: new Date().toLocaleDateString('es-AR'),
+          count: data.blocks.length,
+          thumb: captureThumbnail(),
+          data
+        };
+        saves.unshift(slot);
+        state.currentSaveId = slot.id;
+        writeSaves(saves);
+        renderSavesList();
+        showToast(`💾 Guardado: "${name}"`);
+      }
+
+      // =========================================================================
+      // 14. FOTO PNG LIMPIA DEL DIORAMA
+      // =========================================================================
+      let lastPhotoCanvas = null;
+
+      function updatePhotoPreview() {
+        const bgMode = document.querySelector('input[name="photoBg"]:checked')?.value || 'sky';
+        const showGrid = document.getElementById('optPhotoGrid')?.checked ?? true;
+        const drawSnow = document.getElementById('optPhotoSnow')?.checked ?? true;
+        const applySlice = document.getElementById('optPhotoSlice')?.checked ?? true;
+        const watermark = document.getElementById('optPhotoSign')?.checked ?? true;
+
+        const off = document.createElement('canvas');
+        off.width = Math.max(960, Math.round(viewW * 1.25));
+        off.height = Math.max(600, Math.round(viewH * 1.25));
+        const octx = off.getContext('2d');
+
+        renderScene(octx, off.width, off.height, {
+          drawBg: bgMode === 'sky',
+          showGrid,
+          drawSnow,
+          applySlice,
+          showEditorHelpers: false,
+          recordHitboxes: false,
+          watermark
+        });
+
+        lastPhotoCanvas = off;
+        const img = document.getElementById('photoPreviewImg');
+        if (img) img.src = off.toDataURL('image/png');
+      }
+
+      function openPhotoModal() {
+        closePopovers();
+        const flash = document.getElementById('cameraFlash');
+        if (flash) {
+          flash.classList.add('flash');
+          requestAnimationFrame(() => requestAnimationFrame(() => flash.classList.remove('flash')));
+        }
+        playSound('shutter');
+        updatePhotoPreview();
+        document.getElementById('photoModal')?.classList.add('open');
+      }
+
+      // =========================================================================
+      // 15. INTERFAZ, PALETA, MENÚS, CORTADOR DE CAPAS Y EVENTOS
+      // =========================================================================
+      function buildPalette() {
+        const dock = document.getElementById('blockPalette');
+        if (!dock) return;
+        dock.innerHTML = '';
+        const filtered = BLOCKS.filter(b => state.paletteFilter === 'all' || b.cat === state.paletteFilter);
+        filtered.forEach(b => {
+          const btn = document.createElement('button');
+          btn.className = 'block-btn' + (state.selectedBlock === b.id && (state.tool === 'build' || state.tool === 'fill') ? ' selected' : '');
+          btn.dataset.id = b.id;
+          btn.title = `${b.name} (Tecla ${b.key})`;
+
+          const sw = document.createElement('div');
+          sw.className = 'block-swatch';
+          sw.style.background = b.swatch;
+          if (b.iconSvg) sw.innerHTML = b.iconSvg;
+
+          const name = document.createElement('div');
+          name.className = 'block-name';
+          name.textContent = b.name;
+
+          const key = document.createElement('span');
+          key.className = 'block-key';
+          key.textContent = b.key;
+
+          btn.appendChild(sw);
+          btn.appendChild(name);
+          btn.appendChild(key);
+          btn.addEventListener('click', () => selectBlock(b.id));
+          dock.appendChild(btn);
+        });
+      }
+
+      function selectBlock(id) {
+        state.selectedBlock = id;
+        if (state.tool !== 'fill') state.tool = 'build';
+        playSound('click');
+        syncUIState();
+      }
+
+      function closePopovers() {
+        document.querySelectorAll('.popover-menu.open').forEach(p => p.classList.remove('open'));
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        state.pendingDeleteId = null;
+      }
+
+      function rotateSelectedBlock() {
+        state.blockRot = (state.blockRot + 1) % 4;
+        playSound('click');
+        const dirs = ['Frente', 'Derecha', 'Atrás', 'Izquierda'];
+        showToast(`🔄 Orientación de bloque: ${dirs[state.blockRot]}`);
+      }
+
+      function toggleZenMode(forceVal) {
+        state.zenMode = forceVal !== undefined ? !!forceVal : !state.zenMode;
+        closePopovers();
+        document.body.classList.toggle('zen-mode', state.zenMode);
+        playSound('click');
+        if (state.zenMode) showToast('👁️ Modo Zen activo (Z o Esc para volver)');
+      }
+
+      function isFullscreenActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function updateFullscreenUI() {
+        const btn = document.getElementById('btnFullscreen');
+        if (!btn) return;
+        const active = isFullscreenActive();
+        btn.classList.toggle('active', active);
+        btn.textContent = active ? '🗗' : '⛶';
+        btn.title = active ? 'Salir de pantalla completa' : 'Pantalla completa (Android / Escritorio)';
+      }
+
+      async function toggleFullscreen() {
+        closePopovers();
+        playSound('click');
+        const root = document.documentElement;
+        try {
+          if (isFullscreenActive()) {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } else if (root.requestFullscreen) {
+            await root.requestFullscreen({ navigationUI: 'hide' });
+          } else if (root.webkitRequestFullscreen) {
+            root.webkitRequestFullscreen();
+          } else {
+            showToast('📱 En iPhone: Compartir → "Agregar a inicio" para pantalla completa');
+            return;
+          }
+          setTimeout(resizeCanvas, 120);
+        } catch (e) {
+          showToast('📱 En iPhone: Compartir → "Agregar a inicio" para pantalla completa');
+        }
+      }
+
+      function updateThemeColor() {
+        const meta = document.getElementById('themeColorMeta');
+        if (!meta) return;
+        meta.setAttribute('content', state.nightMode ? '#0b1224' : (state.snowing ? '#94b8d7' : '#58a6e8'));
+      }
+
+      function toggleTool(toolName) {
+        state.tool = (state.tool === toolName) ? 'build' : toolName;
+        closePopovers();
+        playSound('click');
+        syncUIState();
+      }
+
+      function toggleSymmetry() {
+        state.symmetry = !state.symmetry;
+        playSound('click');
+        syncUIState();
+        showToast(state.symmetry ? '🪞 Modo Simetría activado' : 'Modo Simetría desactivado');
+      }
+
+      function setLayerLimit(val) {
+        state.maxVisibleLayer = Math.max(1, Math.min(GRID_Z, Number(val) || GRID_Z));
+        syncLayerSlicerUI();
+      }
+
+      function syncLayerSlicerUI() {
+        const slider = document.getElementById('layerSlider');
+        const valEl = document.getElementById('slicerVal');
+        const badge = document.getElementById('slicerBadge');
+        if (slider) slider.value = state.maxVisibleLayer;
+        if (valEl) valEl.textContent = `${state.maxVisibleLayer}/${GRID_Z}`;
+        if (badge) badge.classList.toggle('active', state.maxVisibleLayer < GRID_Z);
+      }
+
+      function syncUIState() {
+        document.body.classList.toggle('night-mode', state.nightMode);
+        document.body.classList.toggle('zen-mode', state.zenMode);
+        updateThemeColor();
+        updateFullscreenUI();
+        const setClass = (id, cls, cond) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle(cls, !!cond);
+        };
+
+        setClass('btnErase', 'danger-active', state.tool === 'erase');
+        setClass('btnFill', 'active', state.tool === 'fill');
+        setClass('btnEyedropper', 'active', state.tool === 'eyedropper');
+        setClass('btnSymmetry', 'sym-active', state.symmetry);
+        setClass('btnBowl', 'active', state.tool === 'bowl');
+        setClass('btnBed', 'active', state.tool === 'bed');
+        setClass('btnYarn', 'active', state.tool === 'yarn');
+        setClass('btnSnow', 'active', state.snowing);
+        setClass('btnCatToggle', 'active', state.showCat);
+        setClass('btnCat2Toggle', 'active', state.showCat2);
+
+        setClass('btnMenuTools', 'active', state.tool === 'fill' || state.tool === 'eyedropper' || state.symmetry);
+        setClass('btnMenuWeather', 'active', state.nightMode || state.snowing);
+        setClass('btnMenuPets', 'active', state.tool === 'bowl' || state.tool === 'bed' || state.tool === 'yarn');
+
+        const selDef = BLOCK_MAP[state.selectedBlock];
+        setClass('btnRotateBlock', 'active', !!(selDef && selDef.rotatable && state.tool === 'build'));
+
+        const btnNight = document.getElementById('btnNight');
+        if (btnNight) {
+          btnNight.classList.toggle('active', state.nightMode);
+          btnNight.textContent = state.nightMode ? '☀️ Modo Día' : '🌙 Modo Noche';
+        }
+        const btnCatColor = document.getElementById('btnCatColor');
+        if (btnCatColor) btnCatColor.textContent = '🎨 Color: ' + CAT_PALETTES[state.catColorIndex].name;
+        const btnSound = document.getElementById('btnSound');
+        if (btnSound) btnSound.textContent = state.soundEnabled ? '🔊' : '🔇';
+
+        document.querySelectorAll('.block-btn').forEach(el => {
+          const id = Number(el.dataset.id);
+          el.classList.toggle('selected', (state.tool === 'build' || state.tool === 'fill') && state.selectedBlock === id);
+        });
+        document.querySelectorAll('.pal-tab').forEach(tab => {
+          tab.classList.toggle('active', tab.dataset.cat === state.paletteFilter);
+        });
+
+        syncLayerSlicerUI();
+        updateHistoryButtons();
+      }
+
+      function bindUIEvents() {
+        const on = (id, ev, fn) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener(ev, fn);
+        };
+
+        on('templateSelect', 'change', e => loadTemplate(e.target.value));
+        on('btnBlank', 'click', () => {
+          closePopovers();
+          const sel = document.getElementById('templateSelect');
+          if (sel) sel.value = 'blanco';
+          loadTemplate('blanco');
+        });
+
+        document.querySelectorAll('[data-menu]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const targetMenu = document.getElementById(btn.dataset.menu);
+            const wasOpen = targetMenu && targetMenu.classList.contains('open');
+            closePopovers();
+            if (targetMenu && !wasOpen) targetMenu.classList.add('open');
+          });
+        });
+        document.addEventListener('click', e => {
+          if (!e.target.closest('.menu-wrap')) closePopovers();
+        });
+
+        document.querySelectorAll('.pal-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            state.paletteFilter = tab.dataset.cat;
+            playSound('click');
+            buildPalette();
+            syncUIState();
+          });
+        });
+
+        on('btnErase', 'click', () => toggleTool('erase'));
+        on('btnRotateBlock', 'click', rotateSelectedBlock);
+        on('btnFullscreen', 'click', toggleFullscreen);
+        on('btnZen', 'click', () => toggleZenMode());
+        on('btnExitZen', 'click', () => toggleZenMode(false));
+        on('btnFill', 'click', () => toggleTool('fill'));
+        on('btnEyedropper', 'click', () => toggleTool('eyedropper'));
+        on('btnSymmetry', 'click', toggleSymmetry);
+        on('btnUndo', 'click', undo);
+        on('btnRedo', 'click', redo);
+
+        on('btnNight', 'click', () => { state.nightMode = !state.nightMode; state.lightDirty = true; playSound('click'); syncUIState(); });
+        on('btnSnow', 'click', () => { state.snowing = !state.snowing; playSound('click'); syncUIState(); });
+        on('btnCatToggle', 'click', () => { state.showCat = !state.showCat; playSound('click'); syncUIState(); });
+        on('btnCat2Toggle', 'click', () => { state.showCat2 = !state.showCat2; playSound('meow'); syncUIState(); showToast(state.showCat2 ? '🐱+ ¡Llegó un gatito amigo!' : 'Gatito amigo oculto'); });
+        on('btnCatColor', 'click', () => { state.catColorIndex = (state.catColorIndex + 1) % CAT_PALETTES.length; playSound('meow'); syncUIState(); });
+        on('btnBowl', 'click', () => toggleTool('bowl'));
+        on('btnBed', 'click', () => toggleTool('bed'));
+        on('btnYarn', 'click', () => toggleTool('yarn'));
+        on('btnSound', 'click', () => { state.soundEnabled = !state.soundEnabled; syncUIState(); });
+
+        // Cortador de capas
+        on('layerSlider', 'input', e => setLayerLimit(e.target.value));
+        on('btnLayerUp', 'click', () => setLayerLimit(state.maxVisibleLayer + 1));
+        on('btnLayerDown', 'click', () => setLayerLimit(state.maxVisibleLayer - 1));
+        on('btnLayerAll', 'click', () => setLayerLimit(GRID_Z));
+
+        // Cámara
+        on('btnRotL', 'click', () => { state.rot = (state.rot + 3) % 4; playSound('click'); });
+        on('btnRotR', 'click', () => { state.rot = (state.rot + 1) % 4; playSound('click'); });
+        on('btnZoomIn', 'click', () => { state.zoom = Math.min(2.1, state.zoom * 1.15); });
+        on('btnZoomOut', 'click', () => { state.zoom = Math.max(0.55, state.zoom / 1.15); });
+        on('btnCenterCam', 'click', () => { state.panX = 0; state.panY = 0; state.zoom = 1.0; playSound('click'); });
+
+        // Modales Partidas
+        on('btnSaves', 'click', () => {
+          closePopovers();
+          renderSavesList();
+          document.getElementById('savesModal')?.classList.add('open');
+        });
+        on('btnCloseSaves', 'click', closeAllModals);
+        on('btnCreateSave', 'click', () => {
+          const inp = document.getElementById('saveNameInput');
+          saveNewSlot(inp ? inp.value : '');
+          if (inp) inp.value = '';
+        });
+        on('btnExportJson', 'click', () => {
+          const blob = new Blob([JSON.stringify(serializeWorld(), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `mini-constructor-${Date.now()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('⬇️ Partida exportada (.json)');
+        });
+        on('btnImportJson', 'click', () => document.getElementById('importFileInput')?.click());
+        on('importFileInput', 'change', e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (deserializeWorld(parsed)) {
+                closeAllModals();
+                showToast('⬆️ Partida importada con éxito');
+              } else {
+                showToast('⚠️ El archivo no es válido');
+              }
+            } catch (err) {
+              showToast('⚠️ Error al leer el archivo .json');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        // Modal Foto PNG
+        on('btnPhoto', 'click', openPhotoModal);
+        on('btnClosePhoto', 'click', closeAllModals);
+        document.querySelectorAll('#photoModal input').forEach(inp => {
+          inp.addEventListener('change', updatePhotoPreview);
+        });
+        on('btnDownloadPhoto', 'click', () => {
+          if (!lastPhotoCanvas) return;
+          const a = document.createElement('a');
+          a.href = lastPhotoCanvas.toDataURL('image/png');
+          a.download = `mini-constructor-${Date.now()}.png`;
+          a.click();
+          showToast('⬇️ Foto PNG descargada');
+        });
+        on('btnCopyPhoto', 'click', async () => {
+          if (!lastPhotoCanvas) return;
+          try {
+            const blob = await new Promise(res => lastPhotoCanvas.toBlob(res, 'image/png'));
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('📋 Imagen copiada al portapapeles');
+          } catch (e) {
+            showToast('⚠️ Tu navegador bloqueó la copia; usá Descargar PNG');
+          }
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach(bg => {
+          bg.addEventListener('click', e => { if (e.target === bg) closeAllModals(); });
+        });
+
+        document.addEventListener('fullscreenchange', () => { updateFullscreenUI(); resizeCanvas(); });
+        document.addEventListener('webkitfullscreenchange', () => { updateFullscreenUI(); resizeCanvas(); });
+      }
+
+      // Eventos de Canvas (mouse + multi-touch: pellizco zoom y paneo con 2 dedos)
+      const activePointers = new Map();
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+      let pinchLastMid = null;
+      let gestureLocked = false;
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+      canvas.addEventListener('pointerdown', e => {
+        if (e.target !== canvas) return;
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          pinchStartZoom = state.zoom;
+          pinchLastMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+          gestureLocked = true;
+          state.pointer.down = false;
+          state.pointer.panning = false;
+          return;
+        }
+
+        state.pointer.down = true;
+        state.pointer.button = e.button;
+        state.pointer.lastX = e.clientX;
+        state.pointer.lastY = e.clientY;
+        state.pointer.screenX = e.clientX;
+        state.pointer.screenY = e.clientY;
+        state.pointer.moved = false;
+        state.pointer.panning = (e.button === 1) || state.keys.space;
+        if (!state.pointer.panning) {
+          state.hover = pickCell(e.clientX, e.clientY);
+        }
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        // Gesto de 2 dedos: pellizco para zoom + arrastre para mover cámara
+        if (activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+          if (pinchStartDist > 0) {
+            state.zoom = Math.max(0.55, Math.min(2.1, pinchStartZoom * (dist / pinchStartDist)));
+          }
+          if (pinchLastMid) {
+            state.panX += mid.x - pinchLastMid.x;
+            state.panY += mid.y - pinchLastMid.y;
+          }
+          pinchLastMid = mid;
+          return;
+        }
+
+        state.pointer.screenX = e.clientX;
+        state.pointer.screenY = e.clientY;
+
+        if (state.pointer.down && state.pointer.panning) {
+          state.panX += e.clientX - state.pointer.lastX;
+          state.panY += e.clientY - state.pointer.lastY;
+          state.pointer.lastX = e.clientX;
+          state.pointer.lastY = e.clientY;
+          state.pointer.moved = true;
+          return;
+        }
+
+        if (state.pointer.down) {
+          if (Math.hypot(e.clientX - state.pointer.lastX, e.clientY - state.pointer.lastY) > 10) {
+            state.pointer.moved = true;
+          }
+        }
+
+        state.hover = pickCell(e.clientX, e.clientY);
+
+        // Tooltip al pasar por los gatitos (solo mouse)
+        const tip = document.getElementById('entityTooltip');
+        if (tip) {
+          if (e.pointerType === 'touch') {
+            tip.style.display = 'none';
+            return;
+          }
+          let foundCat = false;
+          for (let i = 0; i < state.cats.length; i++) {
+            const cat = state.cats[i];
+            if (i === 0 && !state.showCat) continue;
+            if (i === 1 && !state.showCat2) continue;
+            if (cat.screenBox) {
+              const b = cat.screenBox;
+              if (e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h) {
+                tip.textContent = '🐱 Clic para acariciar al gatito';
+                tip.style.left = (e.clientX + 12) + 'px';
+                tip.style.top = (e.clientY - 26) + 'px';
+                tip.style.display = 'block';
+                foundCat = true;
+                break;
+              }
+            }
+          }
+          if (!foundCat) tip.style.display = 'none';
+        }
+      });
+
+      function endPointer(e, isCancel) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          pinchLastMid = null;
+          pinchStartDist = 0;
+        }
+        if (gestureLocked) {
+          if (activePointers.size === 0) gestureLocked = false;
+          state.pointer.down = false;
+          state.pointer.panning = false;
+          return;
+        }
+        if (!state.pointer.down) return;
+        const wasPan = state.pointer.panning;
+        const btn = state.pointer.button;
+        const movedTouch = e.pointerType === 'touch' && state.pointer.moved;
+        state.pointer.down = false;
+        state.pointer.panning = false;
+        if (!isCancel && !wasPan && !movedTouch) {
+          state.hover = pickCell(e.clientX, e.clientY);
+          handlePrimaryAction(btn === 2);
+        }
+      }
+
+      canvas.addEventListener('pointerup', e => endPointer(e, false));
+      canvas.addEventListener('pointercancel', e => endPointer(e, true));
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+        state.zoom = Math.max(0.55, Math.min(2.1, state.zoom * factor));
+      }, { passive: false });
+
+      // Atajos de teclado
+      window.addEventListener('keydown', e => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+          if (e.key === 'Escape') closeAllModals();
+          return;
+        }
+        const k = e.key.toLowerCase();
+        if (e.code === 'Space') { state.keys.space = true; return; }
+        if ((e.ctrlKey || e.metaKey) && k === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redo(); else undo();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
+        if ((e.ctrlKey || e.metaKey) && k === 's') {
+          e.preventDefault();
+          if (state.currentSaveId) {
+            const saves = readSaves();
+            const sv = saves.find(x => x.id === state.currentSaveId);
+            if (sv) {
+              sv.data = serializeWorld();
+              sv.count = sv.data.blocks.length;
+              sv.date = new Date().toLocaleDateString('es-AR');
+              sv.thumb = captureThumbnail();
+              writeSaves(saves);
+              showToast(`💾 "${sv.name}" guardada`);
+              return;
+            }
+          }
+          saveNewSlot('');
+          return;
+        }
+        if (e.key === 'Escape') {
+          closeAllModals();
+          closePopovers();
+          if (state.zenMode) toggleZenMode(false);
+          return;
+        }
+        if (k === 'q') { state.rot = (state.rot + 3) % 4; playSound('click'); }
+        else if (k === 'e') { state.rot = (state.rot + 1) % 4; playSound('click'); }
+        else if (k === 'r') rotateSelectedBlock();
+        else if (k === 'z') toggleZenMode();
+        else if (k === 'b') toggleTool('fill');
+        else if (k === 'i') toggleTool('eyedropper');
+        else if (k === 'm') toggleSymmetry();
+        else if (k === 'p') toggleTool('bowl');
+        else if (k === 'c') toggleTool('bed');
+        else if (k === 'o') toggleTool('yarn');
+        else if (k === 'f') openPhotoModal();
+        else if (e.key === '[' || e.key === 'PageDown') setLayerLimit(state.maxVisibleLayer - 1);
+        else if (e.key === ']' || e.key === 'PageUp') setLayerLimit(state.maxVisibleLayer + 1);
+        else if (e.key === '+' || e.key === '=') state.zoom = Math.min(2.1, state.zoom * 1.12);
+        else if (e.key === '-') state.zoom = Math.max(0.55, state.zoom / 1.12);
+        else {
+          const found = BLOCKS.find(b => b.key.toLowerCase() === k);
+          if (found) selectBlock(found.id);
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        if (e.code === 'Space') state.keys.space = false;
+      });
+
+      // =========================================================================
+      // 16. RESIZE Y BUCLE PRINCIPAL DE ANIMACIÓN
+      // =========================================================================
+      function resizeCanvas() {
+        const vv = window.visualViewport;
+        viewW = Math.round(vv ? vv.width : window.innerWidth);
+        viewH = Math.round(vv ? vv.height : window.innerHeight);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        canvas.style.width = viewW + 'px';
+        canvas.style.height = viewH + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeCanvas);
+      }
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        updateSimulation(dt);
+        renderScene(ctx, viewW, viewH, {
+          drawBg: true,
+          showGrid: true,
+          drawSnow: true,
+          applySlice: true,
+          showEditorHelpers: true,
+          recordHitboxes: true,
+          watermark: false
+        });
+        requestAnimationFrame(loop);
+      }
+
+      // Inicialización inmediata
+      function init() {
+        resizeCanvas();
+        initEnvironment();
+        buildPalette();
+        bindUIEvents();
+        loadTemplate('casita', false);
+        requestAnimationFrame(loop);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
